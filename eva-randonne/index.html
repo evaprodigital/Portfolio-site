@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Éva randonne</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(polices/overpass-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Overpass;font-weight:100 900;font-display:swap;src:url(polices/overpass-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<style>
+:root{color-scheme:light;--ink:#33251a;--soft:#6b5a4b;--line:#e2d9c8;--green:#2f5d3a;--brown:#7a4a2b;--moss:#b9cba4;--sand:#f3ecdc;--sun:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;font-weight:900;text-wrap:balance}
+p{margin:0;max-width:62ch}
+button{font:700 17px Overpass,system-ui,sans-serif;cursor:pointer;border:0;border-radius:6px;color:#fff;min-height:56px;padding:4px 16px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{position:relative;height:max(640px,min(100vh,900px));background:linear-gradient(#a9c090,#eef0dc);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.title{position:absolute;left:max(16px,calc((100vw - 1200px)/2),4vw);top:clamp(20px,6vh,60px);max-width:min(400px,calc(100% - 32px));pointer-events:none}
+.title h1{font-size:clamp(40px,7vw,52px)}.title p{margin-top:8px}
+.hud{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));background:#fff;border-radius:8px;padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;align-items:center}
+.drive{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+#slow{background:var(--brown)}#fast{background:var(--green)}.drive button:active{transform:translateY(2px)}.drive button:disabled{opacity:.45}
+.read{text-align:center;font-variant-numeric:tabular-nums}.read b{display:block;font-size:26px;line-height:1.1;white-space:nowrap;font-weight:900}.read span{font-size:14px;color:var(--soft)}
+.g{display:grid;grid-template-columns:64px 1fr;gap:6px 12px;align-items:center;font-size:14px}
+.g div{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.g i{display:block;height:100%;background:var(--green)}#up{background:var(--brown)}
+.g p{grid-column:1/-1;font-weight:600;font-size:15px}
+@media(max-width:760px){.hud{grid-template-columns:1fr;bottom:16px}.title{top:16px}.drive button{padding-inline:12px;font-size:16px}.read b{font-size:22px}}
+</style>
+<header id="top">
+<canvas id="cv" aria-label="Montagne enneigée flottante en 3D, avec une randonneuse aux cheveux courts qui monte un sentier vers le sommet"></canvas>
+<div class="title"><h1>Éva randonne</h1><p>Mes sentiers de 2025 et 2026, de la Nouvelle-Zélande aux Pyrénées.</p></div>
+<div class="hud" id="hud">
+<div class="drive"><button id="slow">Ralentir</button><div class="read"><b id="spd"></b><span id="alt"></span></div><button id="fast">Accélérer</button></div>
+<div class="g"><span>Souffle</span><div><i id="air"></i></div><span>Sommet</span><div><i id="up"></i></div><p id="say" aria-live="polite"></p></div>
+</div>
+</header>
+<style>
+html{scroll-padding-top:66px}
+h2{font-size:clamp(30px,5vw,48px);max-width:22ch}
+.band{padding:clamp(44px,6vw,80px) max(16px,calc((100vw - 1200px)/2),4vw)}
+.band>h2+p{margin:14px 0 24px;font-size:17px}
+#nav{position:sticky;top:0;z-index:5;background:#fff;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 max(16px,calc((100vw - 1200px)/2),4vw);box-shadow:0 1px 0 var(--line)}
+#nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;padding:3px 12px 0;line-height:54px;border-bottom:4px solid transparent}
+#nav a:first-child{font-weight:900;font-size:19px;padding-left:0;color:var(--green)}#nav a:hover{color:var(--brown)}#nav a[aria-current]{border-color:var(--brown)}#nav a:focus-visible{outline-offset:-4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button,.b2{background:none;border:2px solid currentColor;color:inherit;min-height:46px;font-size:16px}
+.pick button[aria-pressed=true]{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+#nz{background:var(--green);color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:30px 60px;align-items:end}#nz p{margin-top:16px;font-size:17px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:22px 28px}.nums b{display:block;font-size:clamp(34px,5vw,54px);line-height:1.05;font-weight:900;white-space:nowrap}
+@media(max-width:760px){#nz{grid-template-columns:1fr}}
+</style>
+<nav id="nav" aria-label="Sections"><a href="#top">Éva randonne</a><a href="#trip">Mon voyage</a><a href="#photos">Photos</a><a href="#else">Ailleurs</a><a href="#recap">Récap</a><a href="#bonus">Bonus</a></nav>
+<main>
+<section class="band" id="nz"><div><h2 id="nzT"></h2><p>D'abord des balades autour d'Auckland dès décembre 2024, puis un road trip sur les deux îles, d'avril à juillet 2025.</p></div><div class="nums" id="nums"></div></section>
+
+<style>
+#trip{padding-bottom:clamp(30px,4vw,50px)}
+#tw{position:relative;border-radius:12px;overflow:hidden;background:#e6d8bb;height:min(660px,76vh)}
+#map{display:block;width:100%;height:100%;touch-action:pan-y}
+#map .land{fill:#5b8553;stroke:#3c6338;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#map .way,#map .done{fill:none;stroke-linecap:round}#map .way{vector-effect:non-scaling-stroke}#map .way{stroke:#fff;stroke-opacity:.5;stroke-width:2;stroke-dasharray:2 6}#map .done{stroke:#fff;stroke-width:calc(var(--s,1)*3.5px)}
+#map .m{cursor:pointer}#map .m circle{fill:#7a4a2b;stroke:#fff;stroke-width:2}#map .m.v circle{fill:#f2c14e}#map .m.on circle{fill:#f2c14e;stroke:#33251a;stroke-width:3}
+#map text{font:700 15px Overpass,system-ui,sans-serif;fill:#33251a;stroke:#fff;stroke-width:4;paint-order:stroke;pointer-events:none}
+#map .isl{font-size:24px;fill:#6b5a4b;stroke:none;font-weight:600}
+#card{position:absolute;right:18px;top:18px;width:min(370px,calc(100% - 36px));background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px #33251a40}
+.pic{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#dfe8cf}
+.gm{color:var(--brown)!important;font-weight:700}.pic.sp{background:#e6d8bb}
+.pic:not(.sp,.sc) path{fill:none;stroke:var(--green);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.pic.go:not(.sp,.sc) path{stroke-dasharray:1;animation:dr 2s .15s both ease-in-out}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tx{padding:14px 18px 16px}.tx h3,.ec h3{margin:0;font-size:21px;line-height:1.15;font-weight:900}.tx p,.ec p{color:var(--soft);font-size:15px;margin-top:3px}
+dl{margin:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}dt{font-size:13px;color:var(--soft)}dd{margin:0;font-weight:900;font-size:19px;white-space:nowrap}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}#ctl button{min-height:48px;font-size:16px}#ctl .g1{background:var(--green)}#ctl .b2{color:var(--ink)}#ctl span{margin-left:auto;font-weight:600}
+#steps{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding:4px 4px 14px;scrollbar-color:var(--brown) var(--line)}
+#steps button{flex:0 0 172px;background:#fff;color:var(--ink);text-align:left;padding:10px 12px;font-size:15px;line-height:1.2;border-radius:8px;border:2px solid transparent;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+#steps span{font-weight:400;font-size:14px;color:var(--soft)}#steps button[aria-pressed=true]{border-color:var(--brown);background:#fff6df}
+.nt{font-size:14px;color:var(--soft)}
+@media(max-width:760px){#tw{height:auto;background:none;overflow:visible;border-radius:0}#map{height:min(480px,62vh);background:#e6d8bb;border-radius:12px}#card{position:static;width:100%;margin-top:10px;box-shadow:none;display:grid;grid-template-columns:42% 1fr}#card .pic{height:100%;aspect-ratio:auto;min-height:170px}.tx{padding:12px}.tx h3{font-size:18px}#card dl{grid-template-columns:1fr 1fr}#card dd{font-size:17px}}
+</style>
+<section class="band" id="trip"><h2>Mon voyage, étape par étape</h2><p>Lance le voyage ou touche une étape. À partir d'avril 2025, le trait suit ma route, arrondie. Avant, il relie simplement mes balades.</p>
+<div id="tw"><svg id="map" role="img" aria-label="Carte de la Nouvelle-Zélande avec mes étapes de randonnée"></svg><div id="card" aria-live="polite"></div></div>
+<div id="ctl"><button class="g1" id="play">Lancer le voyage</button><button class="b2" id="prev" aria-label="Étape précédente">←</button><button class="b2" id="next" aria-label="Étape suivante">→</button><button class="b2" id="all">Vue globale</button><span id="pos"></span></div>
+<div id="steps" aria-label="Étapes, à faire défiler"></div>
+</section>
+
+<style>
+#mq{background:var(--brown);color:#fff;overflow:hidden;position:relative}#mq div{display:flex;width:max-content;animation:mq 60s linear infinite}#mq span{padding:15px 22px 11px;font-weight:900;font-size:22px;white-space:nowrap}
+#mq.off div{animation-play-state:paused}#mq button{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;min-height:44px;padding:0;border-radius:50%;background:#fff;color:var(--brown);font-size:14px}@keyframes mq{to{transform:translateX(-50%)}}
+#pg{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}#pg figure{margin:0;grid-column:span 2;position:relative;border-radius:10px;overflow:hidden}#pg figure:nth-child(-n+2){grid-column:span 3}
+#pg button{display:block;padding:0;width:100%;border-radius:0;overflow:hidden}#pg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform .5s}#pg button:hover img{transform:scale(1.04)}
+#pg figcaption{background:#fff;padding:11px 14px 9px;font-weight:700;font-size:16px;line-height:1.25}#pg small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#pg figure{background:#fff}
+@media(max-width:760px){#pg{grid-template-columns:1fr 1fr;gap:8px}#pg figure,#pg figure:nth-child(-n+2){grid-column:span 1}#pg figure:first-child,#pg figure:last-child{grid-column:span 1}#pg figcaption{font-size:14px;padding:8px 10px 5px}}
+#else{background:#dfe8cf}#eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:20px}
+.ec{background:#fff;color:var(--ink);border-radius:10px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;font-weight:400;transition:transform .2s}.ec:hover{transform:translateY(-4px)}.ec .pic{background:#f3ecdc}.ec .pic:not(.sc) path{stroke:var(--brown)}.ec>span{display:block;padding:14px 16px 16px}.ec b{display:block;font-weight:900;font-size:20px;line-height:1.15}.ec i{font-style:normal;display:block;font-size:15px;color:var(--soft);margin-top:4px}.ec i:last-child{color:var(--ink);font-weight:700}
+</style>
+<div id="mq"><div id="mt"></div><button id="mb" aria-label="Mettre le bandeau en pause">II</button></div>
+<section class="band" id="photos"><h2>Ce que j'ai vu là-haut</h2><p>Mes photos enregistrées avec les randonnées. Touche une photo pour voir la sortie.</p><div id="pg"></div></section>
+<section class="band" id="else"><h2>Et ailleurs</h2><p>Les Pyrénées et le Lot depuis Toulouse, le Québec, et une île des Fidji.</p><div class="pick" id="ef" role="group" aria-label="Choisir un pays"></div><div id="eg"></div><h3 id="wT">Mes pas hors de France</h3><p class="nt">Toutes les marches détectées par Google Maps de mai 2024 à juin 2026, balades en ville comprises.</p><div id="wk"></div></section>
+<style>#wT{font-size:28px;margin:46px 0 6px;font-weight:900}#wk{margin-top:16px;display:grid;gap:10px}#wk div{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-weight:700}#wk span{display:flex;align-items:center;gap:10px;white-space:nowrap}#wk i{height:22px;border-radius:0 6px 6px 0;background:var(--brown)}@media(max-width:560px){#wk div{grid-template-columns:112px 1fr;font-size:15px}}</style>
+
+<style>
+#recap{background:var(--sand)}
+#pk{overflow-x:auto;margin:22px 0 6px;background:linear-gradient(#cfdcb9,#f7f3e6);border-radius:12px}#pk svg{display:block;min-width:100%}#pk .p{cursor:pointer}#pk .p:hover .r{fill:#a8703f}#pk text{font:700 14px Overpass,system-ui,sans-serif;fill:var(--ink)}
+#rf{display:flex;flex-wrap:wrap;gap:10px 28px}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-variant-numeric:tabular-nums}th{text-align:left;padding:0 10px 0 0;border-bottom:2px solid var(--ink)}th button{background:none;color:inherit;padding:0;min-height:44px;font-size:15px;white-space:nowrap}th button[data-on]::after{content:" ↓"}th button[data-on=up]::after{content:" ↑"}
+td{padding:6px 10px 6px 0;border-bottom:1px solid #d8ccb4;white-space:nowrap}td.n{white-space:normal}td button{background:none;color:inherit;text-align:left;padding:0;min-height:40px;line-height:1.2}td small{display:block;font-weight:400;font-size:14px;color:var(--soft)}tbody tr{cursor:pointer}tbody tr:hover td{background:#ece1c8}
+@media(max-width:760px){.w{display:none}td button{font-size:15px}td,th{padding-right:8px}}
+#bonus{background:var(--green);color:#fff}.bo{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.bo button{background:var(--b);color:var(--f);text-align:left;border-radius:12px;padding:14px 18px 16px;display:flex;flex-direction:column;transition:transform .2s}.bo button:hover{transform:translateY(-5px)}.bo canvas{width:100%;aspect-ratio:1;max-width:190px;align-self:center;pointer-events:none}.bo b{font-size:24px;font-weight:900;line-height:1.1}.bo span{font-weight:400;font-size:15px;line-height:1.35;margin-top:4px}
+@media(max-width:860px){.bo{grid-template-columns:1fr 1fr;gap:10px}.bo button{padding:10px 12px 14px}.bo canvas{max-width:120px}.bo b{font-size:20px}}
+.pop{border:0;padding:0;width:min(900px,calc(100vw - 20px));max-width:none;max-height:92dvh;border-radius:14px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}.pop::backdrop{background:#1f2f22b8}
+.px{position:sticky;top:10px;z-index:3;display:block;margin:10px 10px -56px auto;width:46px;min-height:46px;padding:0;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 2px 8px #33251a50}
+.in{padding:26px clamp(16px,4vw,38px) 32px}.in h2{padding-right:56px;font-size:clamp(26px,4vw,38px)}.in>p{margin:10px 0 18px}
+#p-one{width:min(560px,calc(100vw - 20px))}#p-one .in{padding:0}#p-one .tx{padding:18px 22px 24px}#p-one h3{font-size:26px}
+</style>
+<section class="band" id="recap"><h2 id="rT"></h2><p>Un sommet par randonnée, dans l'ordre : plus il est haut, plus j'ai grimpé. Plus il est large, plus j'ai marché.</p>
+<div class="pick" id="rf" role="group" aria-label="Filtrer par pays"></div><div id="pk"></div><p class="nt">Touche un sommet ou une ligne pour ouvrir la randonnée. Les balades retrouvées dans Maps sont dans le tableau, avec le signe ≈, mais pas dans les totaux.</p>
+<table><thead><tr><th><button data-c="d" data-on="down">Randonnée</button></th><th><button data-c="km">Distance</button></th><th><button data-c="up">Dénivelé</button></th><th class="w"><button data-c="t">Temps</button></th><th class="w"><button data-c="r">Pente</button></th></tr></thead><tbody id="tb"></tbody></table></section>
+<section class="band" id="bonus"><h2>Pour aller plus loin</h2><div class="bo">
+<button data-pop="p-wrap" style="--b:#f2c14e;--f:#33251a"><canvas data-o="sac" width="360" height="360"></canvas><b>Mon Wrapped</b><span>Mes randos en huit écrans</span></button>
+<button data-pop="p-def" style="--b:#fff;--f:#33251a"><canvas data-o="medaille" width="360" height="360"></canvas><b>Mes défis</b><span id="dk"></span></button>
+<button data-pop="p-duel" style="--b:#dfe8cf;--f:#33251a"><canvas data-o="chaussure" width="360" height="360"></canvas><b>Comparer</b><span>Deux randos face à face</span></button>
+<button data-pop="p-roue" style="--b:#7a4a2b;--f:#fff"><canvas data-o="boussole" width="360" height="360"></canvas><b>La boussole</b><span>Elle choisit ma prochaine distance</span></button></div></section>
+</main>
+<style>
+#sign{background:var(--brown);color:#fff;display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between;align-items:center;padding-block:44px}#sign h2{font-size:clamp(26px,4vw,36px);max-width:none}#sign p{margin-top:8px}#sign div:last-child{display:flex;flex-wrap:wrap;gap:12px}
+#sign a{display:inline-flex;align-items:center;min-height:50px;padding:4px 20px 0;border-radius:6px;font-weight:700;text-decoration:none;border:2px solid #fff;color:#fff}#sign a.m,#sign a:hover{background:#fff;color:var(--brown)}
+footer{padding-block:22px!important;font-size:15px}
+#wy{margin-bottom:14px}#st{position:relative;height:min(520px,52dvh);min-height:360px;border-radius:16px;background:var(--b);color:var(--f);padding:18px 24px;display:flex;flex-direction:column;cursor:pointer;overflow:hidden}
+#sg{display:flex;gap:5px}#sg i{flex:1;height:5px;border-radius:3px;background:currentColor;opacity:.3}#sg i.on{opacity:1}#sb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}#sb h3{margin:0;font-size:25px;line-height:1.15}#sb .big{font-weight:900;font-size:clamp(46px,11vw,84px);line-height:1;overflow-wrap:break-word}#sb p{font-size:18px}#sb svg{width:min(250px,60%);height:auto}#sb path{fill:none;stroke:currentColor;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:dr 2s both}
+#sb ul{list-style:none;margin:0;padding:0}#sb li{display:flex;justify-content:space-between;gap:14px;border-top:2px solid currentColor;padding:9px 0;align-items:baseline}#sb li b{white-space:nowrap;font-size:22px}
+.wn{display:flex;gap:8px;margin-top:12px}.wn button{background:var(--green)}
+#vm{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:26px 14px;text-align:center}#vm svg{width:112px;display:block;margin:0 auto 8px}#vm b{display:block;line-height:1.15}#vm span{display:block;font-size:14px;color:var(--soft);line-height:1.3;margin-top:3px}#vm .no svg{filter:grayscale(1);opacity:.5}#vm em{display:block;height:8px;border-radius:4px;background:var(--line);margin:8px auto 0;width:110px;overflow:hidden}#vm em i{display:block;height:100%;background:var(--green)}
+.ds{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ds label{font-weight:700;border-top:6px solid var(--k);padding-top:8px}select{display:block;width:100%;min-height:50px;font:500 16px Overpass,system-ui,sans-serif;border:2px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:0 8px;margin-top:6px}
+.ds .pic{margin-top:12px;border-radius:8px}.ds label:first-child path{stroke:var(--brown)}#dr{margin-top:18px}.dk{display:grid;grid-template-columns:1fr 104px 1fr;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.dk>span{text-align:center;font-size:14px}.dk div{display:grid;gap:3px}.dk div:first-child{justify-items:end}.dk i{display:block;height:14px;border-radius:4px;background:var(--k);opacity:.4}.dk .w1 i{opacity:1}.dk b{font-size:19px;font-weight:900}
+@media(max-width:560px){.ds{gap:8px}.dk{grid-template-columns:1fr 78px 1fr}}
+#p-roue{width:min(520px,calc(100vw - 20px))}#p-roue .in{text-align:center}#p-roue .in>*{margin-inline:auto}#cw{display:block;width:min(330px,72vw,46dvh);margin:0 auto 18px}#ng{transform-origin:200px 200px;transition:transform 3.6s cubic-bezier(.15,.8,.2,1)}#rr{min-height:100px;margin-top:14px}#rr b{display:block;font-size:44px;font-weight:900;line-height:1.1}#cb{background:var(--green)}
+</style>
+<footer class="band"><details><summary>Sources et méthode</summary><p>Distances, dénivelés, temps, tracés et photos viennent de mon compte AllTrails. Un enregistrement en double et cinq sorties coupées avant 300 mètres ne comptent pas dans les totaux ; Māhia et les Three Sisters restent sur la carte comme étapes. Les balades marquées ≈ et la route viennent de ma timeline Google Maps, limitée aux pays hors de France : leurs distances sont estimées et leur nom vient du lieu. La route est arrondie à environ 2 km et les positions à environ 1 km. Les dates de Nouvelle-Zélande sont en heure locale. Contour de la Nouvelle-Zélande : Natural Earth.</p></details></footer>
+<section class="band" id="sign"><div><h2>Une app imaginée et réalisée par Eva Billaud</h2><p>Chef de projet digital et UX/UI designer à Toulouse. Et randonneuse, bien sûr.</p></div><div><a class="m" href="../">Retour à mon portfolio</a><a href="#top">Revenir à la montagne</a></div></section>
+<dialog class="pop" id="p-one" aria-label="Détail de la randonnée"><button class="px" aria-label="Fermer">✕</button><div class="in" id="one"></div></dialog>
+<dialog class="pop" id="p-wrap" aria-label="Mon Wrapped"><button class="px" aria-label="Fermer">✕</button><div class="in"><h2>Mon Wrapped rando</h2><p>Touche l'écran pour avancer.</p><div class="pick" id="wy"></div><div id="st"><div id="sg"></div><div id="sb" aria-live="polite"></div></div><div class="wn"><button id="wp" aria-label="Écran précédent">←</button><button id="wn" aria-label="Écran suivant">→</button></div></div></dialog>
+<dialog class="pop" id="p-def" aria-label="Mes défis"><button class="px" aria-label="Fermer">✕</button><div class="in"><h2 id="vt"></h2><p>Ils se calculent avec mes randonnées.</p><div id="vm"></div></div></dialog>
+<dialog class="pop" id="p-duel" aria-label="Comparer deux randonnées"><button class="px" aria-label="Fermer">✕</button><div class="in"><h2>Deux randos face à face</h2><p id="dv"></p><div class="ds"><label style="--k:var(--brown)">Rando A<select id="da"></select><span id="ga"></span></label><label style="--k:var(--green)">Rando B<select id="db"></select><span id="gb"></span></label></div><div id="dr"></div></div></dialog>
+<dialog class="pop" id="p-roue" aria-label="La boussole des distances"><button class="px" aria-label="Fermer">✕</button><div class="in"><h2>Où pointe l'aiguille ?</h2><p>Ma prochaine rando fera entre 4 et 20 km.</p><svg id="cw" viewBox="0 0 400 400" aria-hidden="true"></svg><button id="cb">Lancer l'aiguille</button><div id="rr" aria-live="polite"></div></div></dialog>
+
+<script src="three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// ---------- Rythme et souffle (v = mètres de dénivelé par heure)
+const MAX=1000,LIMIT=600,CLIMB=75; // CLIMB : secondes pour le sommet à 300 m/h
+let want=still?0:300,v=want,air=100,rest=false,u=.04,top=false,msg='';
+const hud=()=>{
+ $('spd').textContent=want+' m/h';$('air').style.width=air+'%';$('air').style.background=air<35?'#b5381f':'';$('up').style.width=u*100+'%';$('alt').textContent=Math.round((u-.04)/.96*1272).toLocaleString('fr-FR')+' m sur 1 272';
+ const m=top?'Sommet ! 1 272 m grimpés, comme au Roys Peak.':rest?"Plus de souffle, elle fait une pause.":!want?'Elle attend au bord du sentier.':want>LIMIT?(air<35?'Elle va craquer, ralentis !':'Trop vite pour durer, le souffle baisse.'):'Bon rythme, elle peut monter longtemps.';
+ if(m!==msg)$('say').textContent=msg=m;
+ $('fast').textContent=top?'Recommencer':'Accélérer';$('slow').disabled=rest||top;$('fast').disabled=rest};
+const add1=k=>{if(rest)return;if(top){u=.04;top=false;air=100;want=v=300}else want=Math.max(0,Math.min(MAX,want+k));hud()};
+$('slow').onclick=()=>add1(-100);$('fast').onclick=()=>add1(100);hud();
+
+try{
+const W=THREE;W.ColorManagement.enabled=true;
+const cv=$('cv'),ren=new W.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ren.outputEncoding=W.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=W.PCFSoftShadowMap;ren.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new W.Scene(),isle=new W.Group(),cam=new W.PerspectiveCamera(32,1,1,300);sc.add(isle);
+sc.add(new W.HemisphereLight(0xffffff,0x8a7a5c,.55));
+const sun=new W.DirectionalLight(0xfff0d0,.75);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:90});sc.add(sun,sun.target);
+const mat=(c,o)=>new W.MeshStandardMaterial({color:c,roughness:.88,...o});
+const add=(g,m,x=0,y=0,z=0,to=isle)=>{const o=new W.Mesh(g,m);o.position.set(x,y,z);to.add(o);return o};
+
+// ---------- Relief : un cône bosselé, un sentier en spirale creusé dedans
+const R=14.5,TURN=Math.PI*2*1.7,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const base=r=>13.5*Math.pow(Math.max(0,1-r/14),1.35);
+const path=t=>{const a=.5+t*TURN,r=12.6-(12.6-.35)*t;return{x:Math.sin(a)*r,z:Math.cos(a)*r,y:base(r)+.1,a}};
+const PTS=[...Array(700)].map((_,i)=>path(i/699));
+const bump=(x,z)=>Math.sin(x*.9+1)*Math.cos(z*.8)*.55+Math.sin(x*2.1+z*1.4)*.32+Math.cos(z*2.7-x*1.1)*.24;
+const near=(x,z)=>{let d=1e9,p=PTS[0];for(const q of PTS){const e=(q.x-x)**2+(q.z-z)**2;if(e<d){d=e;p=q}}return[Math.sqrt(d),p]};
+const land=(x,z)=>{const r=Math.hypot(x,z),[d,p]=near(x,z),a=Math.atan2(x,z);
+ const h=base(r)+bump(x,z)*ss(0,3,r)*ss(R,R-2,r)*1.25+Math.pow(Math.abs(Math.sin(a*3.5+r*.25)),3)*1.3*ss(1,5,r)*ss(13,8,r);
+ return[p.y+(h-p.y)*ss(.6,1.5,d),d]};
+{const NR=95,NA=190,pos=[],col=[],idx=[],c=new W.Color(),G1=new W.Color('#47783a'),G2=new W.Color('#2c5a30'),RK=new W.Color('#64422b'),SN=new W.Color('#ffffff'),TR=new W.Color('#b98a5a'),TS=new W.Color('#d9d3c4');
+ for(let i=0;i<=NR;i++)for(let j=0;j<=NA;j++){const r=R*i/NR,a=j/NA*Math.PI*2,x=Math.sin(a)*r,z=Math.cos(a)*r,[y,d]=land(x,z);pos.push(x,y,z);
+  const n=bump(x*1.7,z*1.7),snow=ss(3.4,4.8,y+n*.9),rock=ss(1.5,2.6,y-n*.6);
+  c.copy(G1).lerp(G2,ss(-.4,.6,n)).lerp(RK,rock).lerp(SN,snow);
+  const steep=Math.max(0,n)*ss(4,6,y);if(steep>.42&&d>1.3)c.lerp(RK,.75);
+  if(d<.62)c.copy(TR).lerp(TS,ss(4,6,y));col.push(c.r,c.g,c.b)}
+ for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;idx.push(a,b,b+1,a,b+1,a+1)}
+ const g=new W.BufferGeometry();g.setAttribute('position',new W.Float32BufferAttribute(pos,3));g.setAttribute('color',new W.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+ const m=add(g,mat('#fff',{vertexColors:true,flatShading:true}));m.castShadow=m.receiveShadow=true}
+// Dessous de l'île : couches de terre et de roche
+for(const [a,b,h,y,c] of [[R+.05,R-.6,1.3,-.62,'#9a6a42'],[R-.9,R-3.6,2,-2.2,'#7a4a2b'],[R-4,3.5,3.6,-4.9,'#5a3620']])add(new W.CylinderGeometry(a,b,h,26),mat(c,{flatShading:true}),0,y,0);
+// Sapins et rochers, loin du sentier
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+{const tk=mat('#6b4428'),g1=mat('#2f5d3a',{flatShading:true}),g2=mat('#3d7347',{flatShading:true}),wh=mat('#fff',{flatShading:true}),rk=mat('#8d6b4d',{flatShading:true});let n=0;
+ for(let i=0;i<900&&n<64;i++){const a=rnd()*6.283,r=6.8+rnd()*7,x=Math.sin(a)*r,z=Math.cos(a)*r,[y,d]=land(x,z);if(d<1.25||y>4.6)continue;n++;const k=.55+rnd()*.5,g=new W.Group();g.position.set(x,y-.08,z);g.scale.setScalar(k);isle.add(g);
+  if(n%9===0){add(new W.DodecahedronGeometry(.55,0),rk,0,.2,0,g).castShadow=true;continue}
+  add(new W.CylinderGeometry(.12,.16,.6,6),tk,0,.3,0,g);[[.85,1.1,.95],[.66,1,1.6],[.45,.9,2.2]].forEach(([q,h,Y],l)=>{add(new W.ConeGeometry(q,h,7),y>3?(l===2?wh:g1):n%2?g1:g2,0,Y,0,g).castShadow=true})}}
+// Drapeau du sommet et balises
+const flag=(()=>{const p=path(1),fa=p.a+.3;p.x+=.35+Math.cos(fa)*.75-Math.sin(fa)*.35;p.z+=.55-Math.sin(fa)*.75-Math.cos(fa)*.35;p.y-=.3;add(new W.CylinderGeometry(.05,.05,3.2,8),mat('#6b4428'),p.x-.35,p.y+1.5,p.z-.55).castShadow=true;const g=new W.PlaneGeometry(1.2,.7,8,1);g.translate(.6,0,0);return add(g,mat('#d98324',{side:W.DoubleSide}),p.x-.35,p.y+2.7,p.z-.55)})();
+for(const t of [.16,.36,.56,.76]){const p=path(t),q=path(t+.01),g=new W.Group(),r=Math.hypot(p.x,p.z)+.85;g.position.set(Math.sin(p.a)*r,land(Math.sin(p.a)*r,Math.cos(p.a)*r)[0],Math.cos(p.a)*r);g.rotation.y=p.a;isle.add(g);add(new W.BoxGeometry(.1,1,.1),mat('#6b4428'),0,.45,0,g).castShadow=true;add(new W.BoxGeometry(.72,.26,.07),mat('#f2c14e'),.1,.85,.06,g)}
+// Nuages et neige
+const cm=mat('#fff',{roughness:1,emissive:'#fff',emissiveIntensity:.18,transparent:true,opacity:.95});
+const clouds=[[-20,3.5,-4,.9],[18,10.5,-6,1.15],[-17,-4,7,.9],[20,-3,3,1.1],[3,-9,9,1]].map(([x,y,z,k])=>{const g=new W.Group();g.scale.setScalar(k);sc.add(g);for(const [a,b,c] of [[0,0,1.5],[1.7,-.2,1.1],[-1.7,-.25,1.15],[.8,.45,1.05],[2.8,-.45,.7]])add(new W.SphereGeometry(c,16,12),cm,a,b,0,g).scale.y=.7;return{g,x,y,z}});
+const NF=260,fp=new Float32Array(NF*3);for(let i=0;i<NF;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*12;fp[i*3]=Math.sin(a)*r;fp[i*3+1]=4+rnd()*14;fp[i*3+2]=Math.cos(a)*r}
+const fg=new W.BufferGeometry();fg.setAttribute('position',new W.BufferAttribute(fp,3));isle.add(new W.Points(fg,new W.PointsMaterial({color:'#fff',size:.16,transparent:true,opacity:.9})));
+
+// ---------- Éva : cheveux courts, lunettes, veste verte, sac et bâtons
+const ro=new W.Group();ro.scale.setScalar(1.25);isle.add(ro);const B={a:[],l:[]};
+{const sk=mat('#f6d3b8'),ha=mat('#5a3420',{roughness:.6}),ja=mat('#d98324'),pa=mat('#4a3324'),bo=mat('#7a4a2b'),wh=mat('#fff'),bg=mat('#2f5d3a'),bg2=mat('#f2c14e'),ik=mat('#33251a',{roughness:.3});
+ const G=(to,x,y,z)=>{const g=new W.Group();g.position.set(x,y,z);to.add(g);return g},cap=(r,l,m,to,y,z=0)=>add(new W.CapsuleGeometry(r,l,6,14),m,0,y,z,to);
+ const b=B.b=G(ro,0,1.12,0);add(new W.SphereGeometry(.235,18,14),pa,0,0,0,b).scale.set(1.08,.8,.88);
+ const t=B.u=G(b,0,.08,0);cap(.225,.34,ja,t,.33).scale.set(1.08,1,.84);cap(.12,.05,ja,t,.66);
+ // sac à dos
+ const s=G(t,0,.38,-.33);const q=add(new W.CapsuleGeometry(.24,.34,6,14),bg,0,.02,0,s);q.scale.set(1.05,1,.75);add(new W.SphereGeometry(.15,14,10),bg,0,-.1,-.16,s).scale.set(1.15,.9,.6);const mt=add(new W.CylinderGeometry(.095,.095,.56,14),bg2,0,.42,0,s);mt.rotation.z=Math.PI/2;
+ for(const k of [1,-1]){const e=add(new W.TorusGeometry(.21,.032,8,20,Math.PI*1.1),bg,k*.15,.42,.02,t);e.rotation.set(0,Math.PI/2,0);e.rotation.z=0;e.scale.set(1,1.1,1)}
+ const h=B.h=G(t,0,.98,0);add(new W.SphereGeometry(.265,24,20),sk,0,0,0,h).scale.set(.95,1.06,.97);
+ add(new W.SphereGeometry(.292,24,16,0,Math.PI*2,0,Math.PI*.56),ha,0,.015,-.025,h).rotation.x=-.42;add(new W.SphereGeometry(.28,20,16,0,Math.PI*2,0,Math.PI*.62),ha,0,0,-.04,h).rotation.x=-1.1;
+ add(new W.SphereGeometry(.27,18,14),ha,0,-.045,-.085,h).scale.set(1.08,1,.88);
+ const f=add(new W.SphereGeometry(.17,16,12),ha,-.05,.165,.135,h);f.scale.set(1.25,.62,.85);f.rotation.set(.45,0,.3);const f2=add(new W.SphereGeometry(.13,16,12),ha,.13,.165,.125,h);f2.scale.set(1,.6,.85);f2.rotation.set(.45,0,-.6);
+ const vz=(r,a,n,m)=>add(new W.SphereGeometry(r,32,8,Math.PI/2-1.3,2.6,a,n),m,0,0,0,h);vz(.298,1.36,.34,new W.MeshStandardMaterial({color:'#3a2a1c',metalness:.35,roughness:.12,side:W.DoubleSide}));vz(.304,1.3,.08,mat('#fff',{side:W.DoubleSide}));
+ add(new W.SphereGeometry(.027,8,8),sk,0,-.05,.262,h);for(const k of [1,-1])add(new W.SphereGeometry(.045,10,8),mat('#ee8f80'),k*.155,-.1,.195,h).scale.z=.4;
+ const mo=add(new W.TorusGeometry(.045,.011,6,14,Math.PI),mat('#a33a35'),0,-.115,.235,h);mo.rotation.z=Math.PI;
+ for(const k of [1,-1]){const a=G(t,k*.29,.53,0);a.rotation.z=k*.14;add(new W.SphereGeometry(.1,12,10),ja,0,0,0,a);cap(.075,.2,ja,a,-.16);const e=G(a,0,-.32,0);cap(.066,.18,ja,e,-.12);add(new W.SphereGeometry(.075,10,8),pa,0,-.28,0,e);const p=G(e,0,-.28,0);add(new W.CylinderGeometry(.018,.012,1.2,8),bg2,0,-.46,0,p);add(new W.CylinderGeometry(.03,.03,.16,8),ik,0,.1,0,p);add(new W.CylinderGeometry(.06,.06,.015,12),ik,0,-.95,0,p);B.a.push([a,e,p]);
+  const l=G(b,k*.12,-.04,0);cap(.12,.3,pa,l,-.24);const n=G(l,0,-.52,0);cap(.095,.28,pa,n,-.2);cap(.1,.05,wh,n,-.36);const o=add(new W.CapsuleGeometry(.092,.15,6,10),bo,0,-.48,.05,n);o.rotation.x=Math.PI/2;add(new W.BoxGeometry(.18,.05,.32),ik,0,-.565,.05,n);B.l.push([l,n])}
+ ro.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+
+let small=false,D=60,drag=null,spin=0;
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight,k=2*Math.tan(16*Math.PI/180);ren.setSize(w,h,false);cam.aspect=w/h;small=w<760;const T=small?110:20,U=small?205:150;D=Math.max((small?25:33)/(k*cam.aspect),24/(k*(h-T-U)/h));cam.setViewOffset(w,h,0,(U-T)/2,w,h);cam.updateProjectionMatrix()};
+const roC=new ResizeObserver(size);roC.observe(cv);size();
+cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag!==null){spin-=(e.clientX-drag)*.006;drag=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+let last=0,ph=0,pose=0,win=0,tick=0,seen=true,yaw=path(u).a;const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe($('top'));
+const mix=(a,b,k)=>a+(b-a)*k;
+function step(dt,now){
+ if(rest){air=Math.min(100,air+16*dt);if(air>=70){rest=false;want=300}}else if(want>LIMIT)air-=(want-LIMIT)*.028*dt;else air=Math.min(100,air+(LIMIT-want+100)*.013*dt);
+ if(air<=0){air=0;rest=true;want=0}
+ v+=(want-v)*Math.min(1,dt*2.5);if(v<3)v=0;if(!top){u+=v/300/CLIMB*dt;if(u>=1){u=1;top=true;want=v=0;hud()}}
+ if((tick+=dt)>.12){tick=0;hud()}
+ pose+=((rest?1:0)-pose)*Math.min(1,dt*4);win+=((top?1:0)-win)*Math.min(1,dt*4);
+ const p=path(u),q=path(Math.min(1.02,u+.01)),go=Math.min(1,v/150),g=v/MAX,br=Math.sin(now/190);ph+=v?dt*Math.PI*2*(.5+g*1.3):0;const s=Math.sin(ph);
+ ro.position.set(p.x,p.y-.04,p.z);const face=Math.atan2(q.x-p.x,q.z-p.z),out=p.a+.35;let df=out-face;df=Math.atan2(Math.sin(df),Math.cos(df));ro.rotation.y=face+df*win;
+ const lean=mix(mix(.2+.16*g,.8+br*.04,pose),-.03,win);B.u.rotation.x=lean;B.u.rotation.y=s*.1*go;B.h.rotation.x=mix(mix(-.12,-.35,pose),-.12,win);B.b.position.y=1.13+Math.abs(Math.cos(ph))*.05*go-.05*pose;
+ [1,-1].forEach((k,i)=>{const w=s*k,c=Math.cos(ph)*k,[a,e,po]=B.a[i];B.l[i][0].rotation.x=mix(-(w*.5+.24)*go,-.32,pose);B.l[i][1].rotation.x=mix((.24+Math.max(0,c)*.85)*go,.42,pose);
+  a.rotation.x=mix(mix(-.45+w*.42*go,-.9,pose),-2.75+br*.1,win);a.rotation.z=k*mix(.14,.4,win);e.rotation.x=mix(mix(-.75,-.35,pose),-.2,win);po.rotation.x=mix(-(lean+a.rotation.x+e.rotation.x)+.22,-.1,win)});
+ const t=still?0:now/1000;isle.position.y=Math.sin(t*.8)*.25;
+ clouds.forEach((c,i)=>{const n=Math.sin(yaw),m=Math.cos(yaw),x=c.x+Math.sin(t*.13+i*2)*1.6;c.g.position.set(x*m+c.z*n,c.y,-x*n+c.z*m);c.g.rotation.y=yaw});
+ if(!still){for(let i=0;i<NF;i++){fp[i*3+1]-=dt*(.7+i%5*.13);fp[i*3]+=Math.sin(t+i)*dt*.2;if(fp[i*3+1]<base(Math.hypot(fp[i*3],fp[i*3+2]))+.1)fp[i*3+1]=17}fg.attributes.position.needsUpdate=true;
+  const f=flag.geometry.attributes.position;for(let i=0;i<f.count;i++)f.setZ(i,Math.sin(t*5-f.getX(i)*3)*.12*f.getX(i));f.needsUpdate=true}
+ yaw+=(p.a-yaw)*Math.min(1,dt*2);const a=yaw+.3+spin;flag.rotation.y=a,P=.3;cam.position.set(Math.sin(a)*Math.cos(P)*D,5+Math.sin(P)*D,Math.cos(a)*Math.cos(P)*D);cam.lookAt(0,5,0);
+ sun.position.set(Math.sin(a-.9)*26,30,Math.cos(a-.9)*26)}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!seen||document.hidden)return;step(dt,now);ren.render(sc,cam)}
+requestAnimationFrame(frame);
+window.__rando={go:x=>{u=x;top=false;yaw=path(x).a},set want(x){want=x},get s(){return{u,air,rest,top}}};
+}catch(e){console.error(e);$('cv').style.display='none';$('say').textContent="La montagne 3D ne peut pas s'afficher sur cet appareil."}
+}
+</script>
+<script src="donnees.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const nf=(n,k=1)=>n.toLocaleString('fr-FR',{maximumFractionDigits:k}),hm=t=>t<60?t+' min':(t/60|0)+' h'+(t%60?' '+String(t%60).padStart(2,'0'):''),day=(d,o={day:'numeric',month:'long',year:'numeric'})=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o);
+const Q=RD.filter(r=>r.km>=.3&&!r.g),GG=RD.filter(r=>r.g),V=RD.filter(r=>r.z==='N'),S=(l,k)=>l.reduce((a,r)=>a+r[k],0),top1=(l,f)=>l.reduce((a,b)=>f(b)>f(a)?b:a),NZQ=Q.filter(r=>r.z==='N');
+const ZN={N:'Nouvelle-Zélande',F:'France',Q:'Québec',J:'Fidji'},stats=r=>`${r.g?'<p class="gm">Retrouvée dans Google Maps, distance estimée</p>':''}<dl>${[['Distance',(r.g?'≈ ':'')+nf(r.km)+' km'],...(r.g?[]:[['Dénivelé',nf(r.up)+' m']]),['Temps',(r.g?'≈ ':'')+hm(r.t)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const trace=(r,c='')=>{const P=r.tr.split('|').map(s=>s.split(' ').map(p=>p.split(',').map(Number))),X=P.flat().map(p=>p[0]),Y=P.flat().map(p=>p[1]),a=Math.min(...X),b=Math.min(...Y),k=Math.min(500/(Math.max(...X)-a||1),370/(Math.max(...Y)-b||1)),ox=(600-(Math.max(...X)-a)*k)/2,oy=(450-(Math.max(...Y)-b)*k)/2;return `<svg class="pic ${c}" viewBox="0 0 600 450" role="img" aria-label="Tracé : ${r.n}">${P.map(s=>`<path pathLength="1" d="M${s.map(p=>((p[0]-a)*k+ox).toFixed(0)+' '+((p[1]-b)*k+oy).toFixed(0)).join('L')}"/>`).join('')}</svg>`};
+const merc=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360)),K=1000/(merc(-34.2)-merc(-47.4)),px=r=>[(r.lo-166.2)*Math.PI/180*K,(merc(-34.2)-merc(r.la))*K];
+const scene=()=>`<svg class="pic sc" viewBox="0 0 600 450" aria-hidden="true"><path d="M0 450V330L150 170 240 270 350 110 600 380V450Z" fill="#7a4a2b"/><path d="M350 110L298 186 330 176 352 200 376 178 404 168Z" fill="#fff"/><path d="M150 170L118 204 146 198 162 208 182 206Z" fill="#fff"/><path d="M0 450V385Q180 330 330 390T600 370V450Z" fill="#2f5d3a"/></svg>`;
+const spot=r=>{const [x,y]=px(r);return `<svg class="pic sp" viewBox="${x-46} ${y-34.5} 92 69" role="img" aria-label="Carte autour de ${r.n}"><path d="${NZ}" fill="#5b8553"/><circle cx="${x}" cy="${y}" r="9" fill="#f2c14e" opacity=".45"/><circle cx="${x}" cy="${y}" r="3.6" fill="#f2c14e" stroke="#33251a" stroke-width="1.2"/></svg>`};
+const pic=(r,c)=>r.ph?`<img class="pic" src="photos/${r.ph}.webp" alt="Photo prise pendant ${r.n}" width="1200" height="890">`:r.tr?trace(r,c):r.la?spot(r):scene();
+const pick=(el,o,fn)=>{el.innerHTML=o.map(([v,t],i)=>`<button data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v)};fn(o[0][0])};
+// ---------- Fenêtres
+const openP=i=>{const d=$(i);if(!d.open)d.showModal();d.scrollTop=0};
+for(const d of document.querySelectorAll('.pop')){d.querySelector('.px').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d){const q=d.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)d.close()}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]'),r=e.target.closest('[data-r]');if(b)openP(b.dataset.pop);else if(r)one(RD[r.dataset.r])});
+const one=r=>{$('one').innerHTML=pic(r,'go')+`<div class="tx"><h3>${r.n}</h3><p>${r.l}, ${ZN[r.z]}<br>${day(r.d)}</p>${stats(r)}${r.la?`<button id="see" style="background:var(--green);margin-top:18px">Voir sur la carte</button>`:''}</div>`;if(r.la)$('see').onclick=()=>{$('p-one').close();pause();goStep(V.indexOf(r));$('trip').scrollIntoView({behavior:still?'auto':'smooth'})};openP('p-one')};
+const id=r=>RD.indexOf(r);
+
+// ---------- Chiffres
+$('nzT').textContent=Math.round(S(NZQ,'km'))+' km à pied en Nouvelle-Zélande';
+$('nums').innerHTML=[[NZQ.length,'randonnées'],[nf(S(NZQ,'up'))+' m','de dénivelé positif'],[Math.round(S(NZQ,'t')/60)+' h','de marche'],[nf(S(NZQ,'up')/3724)+' fois','la hauteur du mont Cook (3 724 m)'],[V.filter(r=>r.g).length,'balades de plus, retrouvées dans Maps'],['8 000 km','de route environ entre les étapes']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+
+// ---------- Carte du voyage
+const P=V.map(px),map=$('map'),arc=(a,b)=>{const x=(a[0]+b[0])/2-(b[1]-a[1])*.16,y=(a[1]+b[1])/2+(b[0]-a[0])*.16;return `M${a.map(n=>n.toFixed(1))}Q${x.toFixed(1)} ${y.toFixed(1)} ${b.map(n=>n.toFixed(1))}`};
+const way=i=>RT[i]?'M'+RT[i]:arc(P[i],P[i+1]);
+const PEAK=[[-39.28,175.57],[-39.3,174.06],[-43.6,170.14],[-44.38,168.73],[-43.9,169.6],[-43.0,171.4],[-42.2,172.6],[-45.0,167.9],[-41.3,172.6],[-37.9,177.8]].map(([la,lo])=>px({la,lo}));
+map.innerHTML=`<path class="land" d="${NZ}"/>${PEAK.map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M-11 8L0-12 12 8Z" fill="#3c6338"/><path d="M-4.4-4L0-12 4.8-4 2-6 0-3-2-6Z" fill="#fff"/></g>`).join('')}<text class="isl" x="585" y="190">Île du Nord</text><text class="isl" x="60" y="590">Île du Sud</text>${P.slice(1).map((p,i)=>`<path class="way" d="${way(i)}"/>`).join('')}${P.slice(1).map((p,i)=>`<path class="done" pathLength="1" d="${way(i)}" stroke-dasharray="1 1" stroke-dashoffset="1"/>`).join('')}<g id="ms">${V.map((r,i)=>`<g class="m" data-i="${i}"><circle r="7"/></g>`).join('')}</g><g id="lb"><text x="16" y="5"></text></g>`;
+const done=[...map.querySelectorAll('.done')],ms=[...map.querySelectorAll('.m')];let cam={x:360,y:505,h:1100},cur=-1,anim=0,tim=0;
+const full=()=>{const a=map.clientWidth/map.clientHeight||1;return innerWidth>760?{x:360+(a>1?230:120),y:505,h:Math.max(1060,760/a)}:{x:360,y:505,h:Math.max(1060,740/a)}};
+const paint=()=>{const a=map.clientWidth/map.clientHeight||1,w=cam.h*a,s=cam.h/(map.clientHeight||700);map.setAttribute('viewBox',`${cam.x-w/2} ${cam.y-cam.h/2} ${w} ${cam.h}`);map.style.setProperty('--s',s);ms.forEach((g,i)=>g.setAttribute('transform',`translate(${P[i]}) scale(${s*(i===cur?1.7:1)})`));$('lb').setAttribute('transform',cur<0?'scale(0)':`translate(${P[cur]}) scale(${s})`)};
+const fly=(to,ms2=1500)=>{cancelAnimationFrame(anim);const f={...cam},t0=performance.now(),far=Math.hypot(to.x-f.x,to.y-f.y),lift=Math.min(420,far*.9);const k=n=>{const u=still?1:Math.min(1,(n-t0)/ms2),e=u*u*(3-2*u);cam={x:f.x+(to.x-f.x)*e,y:f.y+(to.y-f.y)*e,h:f.h+(to.h-f.h)*e+Math.sin(Math.PI*u)*lift};if(cam.h>1300)cam.h=1300;paint();if(u<1)anim=requestAnimationFrame(k)};anim=requestAnimationFrame(k)};
+const goStep=(i,z=true)=>{const o=cur;cur=i;const r=V[i];done.forEach((p,j)=>{p.style.transition=j===i-1&&o===i-1&&!still?'stroke-dashoffset 1.5s ease-in-out':'none';p.setAttribute('stroke-dashoffset',j<i?0:1);p.style.strokeDashoffset=j<i?0:1});
+ ms.forEach((g,j)=>{g.classList.toggle('on',j===i);g.classList.toggle('v',j<i)});$('ms').append(ms[i]);{const e=$('lb').firstChild,L=P[i][0]>420;e.textContent=r.l;e.setAttribute('text-anchor',L?'end':'start');e.setAttribute('x',L?-16:16)}
+ const h=innerWidth>760?330:270,a=map.clientWidth/map.clientHeight||1;if(z)fly({x:P[i][0]+(innerWidth>760?h*a*.16:0),y:P[i][1],h});else paint();
+ $('card').innerHTML=pic(r,'go')+`<div class="tx"><h3>${r.n}</h3><p>${r.l}, ${day(r.d,{day:'numeric',month:'long'})}</p>${r.km<.3?'<p>Enregistrement coupé trop tôt, juste une étape sur la carte.</p>':stats(r)}</div>`;
+ $('pos').textContent=`Étape ${i+1} sur ${V.length}`;const L=$('steps');[...L.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const b=L.children[i];L.scrollTo({left:b.offsetLeft-L.offsetLeft-L.clientWidth/2+86,behavior:still?'auto':'smooth'})};
+$('steps').innerHTML=V.map((r,i)=>`<button data-i="${i}" aria-pressed="false">${r.n}<span>${day(r.d,{day:'numeric',month:'short'})}, ${r.l}</span></button>`).join('');
+const pause=()=>{clearInterval(tim);tim=0;$('play').textContent=cur>=0&&cur<V.length-1?'Reprendre':'Lancer le voyage'},tapS=e=>{const b=e.target.closest('[data-i]');if(b){pause();goStep(+b.dataset.i);pause()}};
+$('steps').onclick=map.onclick=tapS;$('prev').onclick=()=>{goStep((cur-1+V.length)%V.length);pause()};$('next').onclick=()=>{goStep((cur+1)%V.length);pause()};$('all').onclick=()=>{pause();fly(full())};
+$('play').onclick=()=>{if(tim)return pause();goStep(cur>=V.length-1||cur<0?0:cur+1);tim=setInterval(()=>{if(document.hidden)return;if(cur>=V.length-1){pause();fly(full());return}goStep(cur+1)},3400);$('play').textContent='Pause'};
+const roM=new ResizeObserver(()=>{if(!tim&&cam.h>900)cam=full();paint()});roM.observe(map);
+goStep(V.findIndex(r=>r.ph==='tongariro'),false);cam=full();done.forEach(p=>p.style.strokeDashoffset=0);ms.forEach(g=>g.classList.remove('v'));paint();
+
+// ---------- Bandeau, photos, ailleurs
+$('mt').innerHTML=[0,1].map(k=>['Tongariro','Roys Peak','Abel Tasman','Avalanche Peak','Hokitika Gorge',"Lac d'Oô",'Mount John','Pouakai Tarns','Sealy Tarns',"L'Éperon",'Rob Roy'].map(w=>`<span${k?' aria-hidden="true"':''}>${w}</span>`).join('')).join('');
+if(still)$('mq').classList.add('off');$('mb').onclick=()=>{const o=$('mq').classList.toggle('off');$('mb').textContent=o?'▶':'II';$('mb').setAttribute('aria-label',o?'Relancer le bandeau':'Mettre le bandeau en pause')};
+$('pg').innerHTML=['tongariro','cooks-cove','waihi','six-mile','waikato','tauhara'].map(p=>RD.find(r=>r.ph===p)).map(r=>`<figure><button data-r="${id(r)}"><img src="photos/${r.ph}.webp" alt="${r.n}, ${r.l}" loading="lazy" width="1200" height="890"></button><figcaption>${r.n}<small>${day(r.d)}</small></figcaption></figure>`).join('');
+pick($('ef'),[['','Tout voir'],['F','France'],['Q','Québec'],['J','Fidji']],v=>{$('eg').innerHTML=RD.filter(r=>r.z!=='N'&&(!v||r.z===v)).reverse().map(r=>`<button class="ec" data-r="${id(r)}">${pic(r)}<span><b>${r.n}</b><i>${r.l}, ${day(r.d)}</i><i>${r.g?`≈ ${nf(r.km)} km, ≈ ${hm(r.t)}`:`${nf(r.km)} km, ${nf(r.up)} m de dénivelé, ${hm(r.t)}`}</i>${r.g?'<i>Retrouvée dans Google Maps</i>':''}</span></button>`).join('')});
+
+$('wk').innerHTML=[['Nouvelle-Zélande',784],['Canada',215],['Royaume-Uni',42],['Portugal',26],['Fidji',4]].map(([n,k])=>`<div>${n}<span><i style="width:calc((100% - 74px)*${k/784})"></i>${k} km</span></div>`).join('');
+
+// ---------- Récap : le massif et le tableau
+$('rT').textContent=`${Q.length} randonnées, ${Math.round(S(Q,'km'))} km et ${nf(S(Q,'up'))} m de montée`;
+let zone='',so='d',up=false;const slope=r=>r.up/r.km;
+const table=()=>{const l=RD.filter(r=>r.km>=.3&&(!zone||r.z===zone)).sort((a,b)=>{const g=r=>so==='d'?Date.parse(r.d)+id(r):so==='r'?(r.g?-1:slope(r)):r[so]??-1;return (up?1:-1)*(g(a)-g(b))});
+ $('tb').innerHTML=l.map(r=>`<tr data-r="${id(r)}"><td class="n"><button>${r.n}</button><small>${r.l}, ${day(r.d,{day:'numeric',month:'short',year:'numeric'})}</small></td><td>${r.g?'≈ ':''}${nf(r.km)} km</td><td>${r.g?'non mesuré':nf(r.up)+' m'}</td><td class="w">${hm(r.t)}</td><td class="w">${r.g?'':Math.round(slope(r))+' m par km'}</td></tr>`).join('');
+ for(const b of document.querySelectorAll('th button')){const on=b.dataset.c===so;on?b.dataset.on=up?'up':'down':delete b.dataset.on}};
+document.querySelector('thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;up=so===b.dataset.c?!up:false;so=b.dataset.c;table()};
+const peaks=()=>{const l=Q.filter(r=>!zone||r.z===zone),W=$('pk').clientWidth,H=330,n=l.length,w=Math.max(W,n*26+80),st=(w-80)/n,y=u=>H-26-u/1272*230,big=new Set([...l].sort((a,b)=>b.up-a.up).slice(0,n>10?5:3));let last=-1;
+ const g=l.map((r,i)=>{const x=40+st*(i+.5),hw=14+Math.sqrt(r.km)*(n>10?11:22),t=y(r.up),sn=H-26-t>60?`<path fill="#fff" d="M${x} ${t}l${hw*.3} ${(H-26-t)*.3}l${-hw*.14}-7l${-hw*.16} 9l${-hw*.15}-8l${-hw*.15} 6Z"/>`:'';return [r,x,t,`<g class="p" data-r="${id(r)}"><title>${r.n} : ${nf(r.up)} m, ${nf(r.km)} km</title><path class="r" d="M${x-hw} ${H-26}L${x} ${t}L${x+hw} ${H-26}Z" fill="${r.z==='N'?(i%2?'#7a4a2b':'#94623c'):i%2?'#2f5d3a':'#47784f'}" fill-opacity=".93"/>${sn}</g>`]});
+ $('pk').innerHTML=`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="Dénivelé de chaque randonnée">${[...g].sort((a,b)=>b[0].up-a[0].up).map(q=>q[3]).join('')}<rect y="${H-26}" width="${w}" height="26" fill="#2f5d3a"/>${g.filter(q=>big.has(q[0])).map(([r,x,t],i,B)=>{const nx=B[i+1],an=x>w-90||nx&&nx[1]-x<90&&Math.abs(nx[2]-t)<60?'end':x<90?'start':'middle';const s=r.n.split(/,| et | Track| Alpine| Coast/)[0].replace('Pouakai Tarns','Pouakai');return `<text text-anchor="${an}" x="${x}" y="${t-24}">${s}</text><text text-anchor="${an}" x="${x}" y="${t-8}" style="font-weight:900">${nf(r.up)} m</text>`}).join('')}</svg>`};
+pick($('rf'),[['','Tout'],['N','Nouvelle-Zélande'],['F','France'],['Q','Québec']],v=>{zone=v;peaks();table()});const roP=new ResizeObserver(peaks);roP.observe($('pk').parentNode);
+
+// ---------- Wrapped
+{let n=0,L=[];const C=[['#2f5d3a','#fff'],['#f2c14e','#33251a'],['#7a4a2b','#fff'],['#dfe8cf','#33251a']];
+const mk=(l,t)=>{const km=S(l,'km'),u=S(l,'up'),lg=top1(l,r=>r.km),hi=top1(l,r=>r.up),st=top1(l.filter(r=>r.km>1),slope),mo={};for(const r of l){const k=r.d.slice(0,7);(mo[k]??={n:0,km:0});mo[k].n++;mo[k].km+=r.km}const m=Object.entries(mo).sort((a,b)=>b[1].km-a[1].km)[0];
+ return [`<h3>${t}</h3><div class="big">${Math.round(km)} km</div><p>à pied, en ${l.length} randonnées.</p>`,`<h3>J'ai grimpé</h3><div class="big">${nf(u)} m</div><p>Soit ${nf(u/330)} fois la tour Eiffel.</p>`,`<h3>Mon mois le plus fort</h3><div class="big">${day(m[0]+'-15',{month:'long'})}</div><p>${nf(m[1].km)} km en ${m[1].n} sorties, en ${m[0].slice(0,4)}.</p>`,`<h3>Ma plus longue journée</h3>${lg.tr?trace(lg).replace('class="pic "',''):''}<p><b>${lg.n}</b><br>${nf(lg.km)} km en ${hm(lg.t)}</p>`,`<h3>Ma plus grosse montée</h3><div class="big">${nf(hi.up)} m</div><p>${hi.n}, le ${day(hi.d)}.</p>`,`<h3>Le sentier le plus raide</h3><div class="big">${Math.round(slope(st))} m</div><p>de montée par kilomètre : ${st.n}.</p>`,`<h3>Mon podium</h3><ul>${[...l].sort((a,b)=>b.up-a.up).slice(0,3).map(r=>`<li><span>${r.n}</span><b>${nf(r.up)} m</b></li>`).join('')}</ul>`,`<h3>En bref</h3><ul>${[['Distance',nf(km)+' km'],['Dénivelé',nf(u)+' m'],['Temps de marche',Math.round(S(l,'t')/60)+' h'],['Randonnées',l.length]].map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul>`]};
+const show=()=>{const [b,f]=C[n%4];$('st').style.cssText=`--b:${b};--f:${f}`;$('sg').innerHTML=L.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('');$('sb').innerHTML=L[n]},mv=k=>{n=(n+k+L.length)%L.length;show()};
+pick($('wy'),[['N','Nouvelle-Zélande'],['A','Toutes mes randos']],v=>{L=v==='N'?mk(NZQ,'En Nouvelle-Zélande, j\'ai marché'):mk(Q,'Depuis avril 2025, j\'ai marché');n=0;show()});$('wn').onclick=()=>mv(1);$('wp').onclick=()=>mv(-1);$('st').onclick=e=>{const b=$('st').getBoundingClientRect();mv(e.clientX-b.left<b.width*.3?-1:1)}}
+
+// ---------- Défis
+{const cum=(k,t)=>{let a=0;for(const r of Q){a+=r[k];if(a>=t)return r}},f=(c)=>Q.find(c),km=S(Q,'km'),u=S(Q,'up'),lg=top1(Q,r=>r.km),mh=top1(Q,r=>r.up),cnt={};for(const r of Q)cnt[r.d]=(cnt[r.d]||0)+1;
+const D=[['1er','sentier','Premier sentier',Q[0]],['10','km','Première rando de 10 km',f(r=>r.km>=10)],['25','km','25 km dans la journée',f(r=>r.km>=25)],['1 000','m','1 000 m de montée',f(r=>r.up>=1000)],['5 h','de marche','Cinq heures sur le sentier',f(r=>r.t>=300)],['3','randos','Trois randos en un jour',f(r=>cnt[r.d]>=3)],['100','km','100 km au compteur',cum('km',100)],['200','km','200 km au compteur',cum('km',200)],['3 724','m','Un mont Cook grimpé',cum('up',3724)],['8 849','m','Un Everest grimpé',cum('up',8849)],['2','îles','Du Nord au Sud',f(r=>r.la<-40.5)],['3','pays','Trois pays de rando',f(r=>r.z==='Q')],
+['300','km','300 km au compteur',null,km/300,`Encore ${nf(300-km)} km`],['50','randos','50 randonnées',null,Q.length/50,`Encore ${50-Q.length}`],['30','km','30 km dans la journée',null,lg.km/30,`Record : ${nf(lg.km)} km`],['1 500','m','1 500 m de montée',null,mh.up/1500,`Record : ${nf(mh.up)} m`]];
+const won=D.filter(d=>d[3]).length;$('dk').textContent=won+' badges gagnés sur '+D.length;$('vt').textContent=won+' badges gagnés sur '+D.length;
+$('vm').innerHTML=D.map((d,i)=>{const c=['#2f5d3a','#7a4a2b','#b07a1e'][i%3];return `<div class="${d[3]?'':'no'}"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 3L111 32V88L60 117 9 88V32Z" fill="${c}"/><path d="M60 13L102 37V83L60 107 18 83V37Z" fill="#fff6df"/><path d="M27 88L48 66 58 76 74 58 94 88 60 107Z" fill="${c}" opacity=".28"/><text x="60" y="58" text-anchor="middle" fill="${c}" style="font:900 ${d[0].length>4?22:30}px Overpass,sans-serif">${d[0]}</text><text x="60" y="76" text-anchor="middle" fill="#33251a" style="font:700 13px Overpass,sans-serif">${d[1]}</text></svg><b>${d[2]}</b>${d[3]?`<span>${d[3].n}</span><span>${day(d[3].d)}</span>`:`<span>${d[5]}</span><em><i style="width:${d[4]*100}%"></i></em>`}</div>`}).join('')}
+
+// ---------- Comparer
+{const o=[...Q].reverse().map(r=>`<option value="${id(r)}">${r.n}, ${nf(r.km)} km</option>`).join('');$('da').innerHTML=$('db').innerHTML=o;$('da').value=id(Q.find(r=>r.n.startsWith('Roys')));$('db').value=id(Q.find(r=>r.n.startsWith('Tongariro')));
+const M=[['Distance',r=>r.km,v=>nf(v)+' km'],['Dénivelé',r=>r.up,v=>nf(v)+' m'],['Temps',r=>r.t,hm],['Pente',slope,v=>Math.round(v)+' m/km'],['Vitesse',r=>r.km/r.t*60,v=>nf(v)+' km/h']];
+const dr=()=>{const a=RD[$('da').value],b=RD[$('db').value];$('ga').innerHTML=pic(a,'go');$('gb').innerHTML=pic(b,'go');$('dv').textContent=a===b?'Choisis deux randos différentes.':`${(a.up>=b.up?a:b).n} grimpe le plus, ${(a.km>=b.km?a:b).n} est la plus longue.`;
+$('dr').innerHTML=M.map(([t,f,p])=>{const x=f(a),y=f(b),m=Math.max(x,y);return `<div class="dk"><div class="${x>=y?'w1':''}" style="--k:var(--brown)"><b>${p(x)}</b><i style="width:${x/m*100}%"></i></div><span>${t}</span><div class="${y>=x?'w1':''}" style="--k:var(--green)"><b>${p(y)}</b><i style="width:${y/m*100}%"></i></div></div>`}).join('')};$('da').onchange=$('db').onchange=dr;dr()}
+
+// ---------- Boussole
+{const N=[4,6,8,10,12,14,16,20];let rot=0;$('cw').innerHTML=`<circle cx="200" cy="200" r="196" fill="#7a4a2b"/><circle cx="200" cy="200" r="178" fill="#fff6df"/>${N.map((n,i)=>`<g transform="rotate(${i*45} 200 200)"><path d="M200 26v16" stroke="#7a4a2b" stroke-width="5"/><text x="200" y="82" text-anchor="middle" fill="#33251a" transform="rotate(${-i*45} 200 71)" style="font:900 32px Overpass,sans-serif">${n}</text></g>`).join('')}<g id="ng"><path d="M200 100L218 200H182Z" fill="#b5381f"/><path d="M200 300L218 200H182Z" fill="#2f5d3a"/></g><circle cx="200" cy="200" r="13" fill="#33251a"/>`;
+$('cb').onclick=()=>{const i=crypto.getRandomValues(new Uint32Array(1))[0]%8;rot+=(still?0:1440)+(i*45-rot%360+360)%360;$('ng').style.transform=`rotate(${rot}deg)`;$('rr').innerHTML='';$('cb').disabled=true;setTimeout(()=>{const c=Q.reduce((a,b)=>Math.abs(b.km-N[i])<Math.abs(a.km-N[i])?b:a);$('cb').disabled=false;$('cb').textContent='Relancer';$('rr').innerHTML=`<b>${N[i]} km</b><span>La plus proche dans mon carnet : ${c.n}, ${nf(c.km)} km en ${hm(c.t)}.</span>`},still?50:3700)}}
+
+// ---------- Menu actif
+{const A=[...$('nav').querySelectorAll('a')].slice(1),spy=()=>{let c=null;for(const a of A)if(document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.4)c=a;for(const a of A){if(a!==c)a.removeAttribute('aria-current');else if(!a.hasAttribute('aria-current')){a.setAttribute('aria-current','true');$('nav').scrollTo({left:a.offsetLeft-60,behavior:still?'auto':'smooth'})}}};addEventListener('scroll',spy,{passive:true})}
+
+// ---------- Objets 3D des bonus
+try{const W=THREE,ren=new W.WebGLRenderer({antialias:true,alpha:true});ren.setSize(360,360,false);ren.outputEncoding=W.sRGBEncoding;const sc=new W.Scene(),cam3=new W.PerspectiveCamera(30,1,.1,50);cam3.position.set(0,.5,6.4);cam3.lookAt(0,0,0);sc.add(new W.HemisphereLight(0xffffff,0xb09a78,.55));const kl=new W.DirectionalLight(0xfff4e6,.65);kl.position.set(3,5,5);sc.add(kl);
+const mt=(c,o)=>new W.MeshStandardMaterial({color:c,roughness:.6,...o}),ad=(g,geo,m,x=0,y=0,z=0)=>{const o=new W.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o},tx=f=>{const c=document.createElement('canvas');c.width=c.height=512;f(c.getContext('2d'));const t=new W.CanvasTexture(c);t.encoding=W.sRGBEncoding;return t},GR='#2f5d3a',BR='#7a4a2b',YE='#f2c14e',WH='#fff';
+const O={sac(g){ad(g,new W.CapsuleGeometry(.72,.8,8,24),mt(GR),0,-.1,0).scale.set(1,1,.72);ad(g,new W.SphereGeometry(.6,24,16),mt('#3f7549'),0,-.5,.38).scale.set(1,.72,.6);ad(g,new W.SphereGeometry(.74,24,14,0,6.3,0,1.4),mt(BR),0,.42,0).scale.set(1.02,.8,.8);for(const s of [1,-1]){ad(g,new W.CapsuleGeometry(.16,.5,6,12),mt(BR),s*.8,-.45,.05);ad(g,new W.BoxGeometry(.09,.75,.04),mt(YE),s*.3,.45,.6).rotation.x=-.25}const m=ad(g,new W.CylinderGeometry(.24,.24,1.7,24),mt(YE),0,1.2,0);m.rotation.z=Math.PI/2;for(const s of [1,-1]){const q=ad(g,new W.TorusGeometry(.25,.03,8,24),mt(BR),s*.45,1.2,0);q.rotation.y=Math.PI/2}},
+medaille(g){const m=mt('#d9982e',{metalness:.5,roughness:.35}),d=ad(g,new W.CylinderGeometry(.9,.9,.14,6),m,0,-.45,0);d.rotation.x=Math.PI/2;const t=tx(x=>{x.fillStyle='#fff6df';x.fillRect(0,0,512,512);x.fillStyle=GR;x.beginPath();x.moveTo(60,390);x.lineTo(210,150);x.lineTo(290,280);x.lineTo(340,215);x.lineTo(460,390);x.fill();x.fillStyle=BR;x.font='900 74px Overpass,sans-serif';x.textAlign='center';x.fillText('SOMMET',256,460)});for(const s of [1,-1]){const q=ad(g,new W.CircleGeometry(.76,48),new W.MeshStandardMaterial({map:t}),0,-.45,s*.073);if(s<0)q.rotation.y=Math.PI}for(const s of [1,-1]){const q=ad(g,new W.BoxGeometry(.4,1.3,.03),mt(s>0?GR:BR),s*.26,1.05,s*.03);q.rotation.z=-s*.4}},
+chaussure(g){const ex=(f,d,m,b=.1)=>{const s=new W.Shape();f(s);ad(g,new W.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:5,curveSegments:20}),m,0,0,-d/2)};ex(s=>{s.moveTo(-1.15,-.4);s.lineTo(-1.2,1);s.quadraticCurveTo(-.8,1.12,-.3,1);s.bezierCurveTo(-.2,.4,.1,.2,.7,.1);s.bezierCurveTo(1.2,.02,1.35,-.15,1.3,-.4);s.lineTo(-1.15,-.4)},.5,mt(BR));ex(s=>{s.moveTo(-1.3,-.75);s.lineTo(1.35,-.75);s.quadraticCurveTo(1.55,-.55,1.42,-.42);s.lineTo(-1.3,-.42);s.lineTo(-1.3,-.75)},.66,mt('#33251a'),.06);ex(s=>{s.moveTo(.75,-.38);s.lineTo(1.38,-.38);s.quadraticCurveTo(1.4,-.08,.95,.02);s.quadraticCurveTo(.75,-.1,.75,-.38)},.56,mt(GR));for(let i=0;i<5;i++)ad(g,new W.CapsuleGeometry(.04,.5,4,8),mt(YE),-.2+i*.17-(i<2?.08*(2-i):0),.98-i*.21+(i>2?(i-2)*.1:0),0).rotation.x=Math.PI/2;const c=ad(g,new W.TorusGeometry(.42,.12,10,28),mt('#d8c4a2'),-.74,1.08,0);c.rotation.x=Math.PI/2;c.scale.y=.75;g.position.y=-.15},
+boussole(g){const c=ad(g,new W.CylinderGeometry(1.15,1.15,.3,56),mt('#d9982e',{metalness:.5,roughness:.35}));c.rotation.x=Math.PI/2;ad(g,new W.CircleGeometry(1,48),new W.MeshStandardMaterial({map:tx(x=>{x.fillStyle='#fff6df';x.fillRect(0,0,512,512);x.fillStyle='#33251a';x.font='900 92px Overpass,sans-serif';x.textAlign='center';x.textBaseline='middle';for(const [t,a,b] of [['N',256,72],['S',256,446],['E',440,262],['O',72,262]])x.fillText(t,a,b)})}),0,0,.153);const n=new W.Group();n.position.z=.23;g.add(n);for(const s of [1,-1]){const q=ad(n,new W.ConeGeometry(.13,.62,4),mt(s>0?'#b5381f':GR),0,s*.31,0);q.scale.z=.3;if(s<0)q.rotation.z=Math.PI}n.rotation.z=-.6;g.userData.n=n;const r=ad(g,new W.TorusGeometry(.2,.05,10,24),mt('#d9982e',{metalness:.5,roughness:.35}),0,1.32,0)}};
+const A={sac:.45,medaille:.3,chaussure:-.55,boussole:-.3},vis=new Set(),io=new IntersectionObserver(e=>{for(const x of e)x.isIntersecting?vis.add(x.target):vis.delete(x.target)}),G={};
+const mkO=()=>{for(const k in O){if(G[k])sc.remove(G[k]);const w=new W.Group(),g=new W.Group();O[k](g);w.add(g);w.visible=false;sc.add(w);G[k]=w;w.n=g.userData.n}};mkO();document.fonts?.load('900 40px Overpass').then(()=>{mkO();k0=0});
+let k0=0;document.querySelectorAll('canvas[data-o]').forEach(c=>{c.v=0;c.a=0;io.observe(c);c.parentNode.onpointerenter=()=>{if(!still)c.v=.14}});
+const loop=n=>{requestAnimationFrame(loop);if(document.hidden||!vis.size||document.querySelector('.pop[open]')||still&&k0++>30)return;const t=still?0:n/1000;for(const c of vis){const o=G[c.dataset.o];c.a+=c.v;c.v*=.95;o.visible=true;o.rotation.set(.14,A[c.dataset.o]+Math.sin(t*.7+c.offsetLeft)*.35+c.a,0);if(o.n)o.n.rotation.z=-.6+Math.sin(t*1.7)*.5*Math.cos(t*.6);ren.render(sc,cam3);o.visible=false;const x=c.getContext('2d');x.clearRect(0,0,360,360);x.drawImage(ren.domElement,0,0)}};requestAnimationFrame(loop)}catch(e){console.error(e);document.querySelectorAll('canvas[data-o]').forEach(c=>c.remove())}
+}
+</script>
+</body></html>
