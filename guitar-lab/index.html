@@ -4784,7 +4784,22 @@ void main() {
 </head>
 <body>
 <div id="root"><div class="boot"><b>Guitar Lab</b><span>Préparation de l’atelier 3D…</span></div></div>
-<style id="back-pf-css">.back-pf{position:fixed;z-index:2147483000;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;background:#0B1B33;color:#fff;border:2px solid #F2B880;font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .2s}.back-pf:hover{transform:translateX(-2px);background:#12294d}.back-pf:focus-visible{outline:3px solid #fff;outline-offset:3px}.back-pf svg{width:18px;height:18px}@media(max-width:480px){.back-pf{padding:0 12px 0 10px;font-size:13px}}@media(prefers-reduced-motion:reduce){.back-pf{transition:none}}@media(min-width:900px){.back-pf{top:6px;left:480px}}</style>
-<a class="back-pf" id="back-pf" href="../" aria-label="Retour au portfolio d'Eva Billaud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Retour au portfolio</span></a>
+<style id="pf-band-css">html,body{height:auto}
+#root{height:100vh;height:100dvh}
+.pf-band{background:#17181A;color:#fff;font-family:"Instrument Sans",system-ui,sans-serif;border-top:3px solid #8FCDBB;padding:48px 24px 56px}
+.pf-in{max-width:1100px;margin:0 auto}
+.pf-t{margin:0;font-weight:650;font-size:clamp(24px,3.4vw,34px);line-height:1.15;letter-spacing:-.015em;color:#fff}
+.pf-s{margin:10px 0 0;font-size:clamp(15px,1.8vw,17px);line-height:1.45;color:rgba(255,255,255,.78)}
+.pf-a{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.pf-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;font:550 15px/1 "Instrument Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.pf-p{background:#fff;color:#17181A;border:1.5px solid #fff}
+.pf-p:hover{background:#F3F3F2;border-color:#F3F3F2}
+.pf-g{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.pf-g:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.pf-b:focus-visible{outline:3px solid #8FCDBB;outline-offset:3px}
+@media(max-width:480px){.pf-band{padding:40px 20px 48px}.pf-b{width:100%}}
+@media(prefers-reduced-motion:reduce){.pf-b{transition:none}}</style>
+<div class="pf-band" id="pf-band" role="region" aria-label="À propos de l’auteure"><div class="pf-in"><h2 class="pf-t">Une app imaginée et réalisée par Eva Billaud</h2><p class="pf-s">Chef de projet digital et UX/UI designer à Toulouse.</p><div class="pf-a"><a class="pf-b pf-p" href="../">Retour à mon portfolio</a><button class="pf-b pf-g" type="button" id="pf-top">Revenir à l’atelier</button></div></div></div>
+<script>document.getElementById("pf-top").addEventListener("click",function(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});var t=document.querySelector("h1,[role=main],main");if(t){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");setTimeout(function(){t.focus({preventScroll:true})},350)}});</script>
 </body>
 </html>
