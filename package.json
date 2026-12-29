@@ -1,0 +1,9 @@
+{
+  "name": "portfolio-eva-billaud",
+  "private": true,
+  "type": "module",
+  "description": "Portfolio statique avec statistiques de fréquentation anonymes (Netlify Functions + Blobs).",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
