@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Éva courir : mes courses à pied en 3D | Eva Billaud</title>
+<meta name="description" content="Carnet de course à pied interactif d'Eva Billaud, à Toulouse : piste en 3D, cartes de mes parcours, chronos, médailles et mini-jeu. 14 départs de 2024 à 2026.">
+<meta name="author" content="Eva Billaud">
+<meta name="theme-color" content="#f4b8a0">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<!-- Après la mise en ligne : mettre l'adresse complète (https://...) dans og:image -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Éva courir">
+<meta property="og:description" content="Carnet de course à pied interactif d'Eva Billaud, à Toulouse : piste en 3D, cartes de mes parcours, chronos, médailles et mini-jeu. 14 départs de 2024 à 2026.">
+<meta property="og:image" content="partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Piste d'athlétisme flottante en 3D avec une coureuse">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Éva courir","description":"Carnet de course à pied interactif d'Eva Billaud, à Toulouse : piste en 3D, cartes de mes parcours, chronos, médailles et mini-jeu. 14 départs de 2024 à 2026.","inLanguage":"fr","author":{"@type":"Person","name":"Eva Billaud","jobTitle":"Chef de projet digital et UX/UI designer","sameAs":"https://www.linkedin.com/in/eva-billaud/"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="polices/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/saira-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(polices/saira-condensed-600.woff2) format("woff2")}@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(polices/saira-condensed-700.woff2) format("woff2")}@font-face{font-family:"Saira Condensed";font-weight:800;font-display:swap;src:url(polices/saira-condensed-800.woff2) format("woff2")}@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(polices/figtree.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#3b2a30;--soft:#75636a;--line:#efdfd7;--track:#c15437;--sun:#ffd3a3;--grass:#2b7a8c;--panel:#fff;--dark:#3b2a30;--mist:#e6f2f5;--peach:#fdeee5}
+html{scroll-padding-top:70px;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,50px);font-weight:700;max-width:22ch}
+p{margin:0;max-width:66ch}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;cursor:pointer;color:inherit}
+.skip{position:absolute;left:12px;top:-80px;z-index:60;background:#fff;color:var(--ink);padding:12px 18px;border-radius:6px;font-weight:600}.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--track)}
+.band{padding:clamp(40px,6vw,80px) max(16px,calc((100vw - 1200px)/2),4vw)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{border:2px solid currentColor;background:none;border-radius:4px;padding:0 16px}
+.pick button[aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:var(--sun)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{position:relative;height:max(620px,min(100vh,860px));background:linear-gradient(#f3b79f,#fdeae0);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.title{position:absolute;left:max(16px,calc((100vw - 1200px)/2),4vw);top:clamp(20px,6vh,64px);max-width:min(400px,calc(100% - 32px));pointer-events:none;color:#3b2a30}
+.title h1{font-size:clamp(44px,8vw,52px);font-weight:800}
+.title p{margin-top:6px;font-size:16px}
+.hud{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(820px,calc(100% - 32px));background:var(--panel);border-radius:8px;padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;align-items:center}
+#look,.foot{grid-column:1/-1}.foot button{min-height:36px}
+.drive{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.drive button{border:0;border-radius:6px;min-height:56px;padding:0 14px;font-size:17px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#slow{background:var(--grass);color:#fff}#fast{background:var(--track);color:#fff}
+.drive button:active{transform:translateY(2px)}
+.read{text-align:center;font-variant-numeric:tabular-nums}
+.read b{display:block;white-space:nowrap;font:700 30px/1 "Saira Condensed","Arial Narrow",sans-serif}
+.read span{white-space:nowrap;font-size:14px;color:var(--soft)}
+.breath{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;font-size:14px}
+.breath div{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.breath i{display:block;height:100%;width:100%;background:#2b8fa3}
+.breath p{grid-column:1/-1;font-weight:600;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:8px}
+.foot button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding:0 8px 0 0;font-size:15px}
+#look{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px;max-height:220px;overflow:auto}
+#look[hidden]{display:none}
+#look div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#look span{width:78px;font-size:14px;color:var(--soft)}
+#look button{border:2px solid var(--line);background:none;border-radius:6px;padding:0 10px;font-size:14px}
+#look button.c{width:44px;padding:0;border-radius:50%}
+#look button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
+@media(max-width:760px){.hud{grid-template-columns:1fr;gap:10px;bottom:16px}.title{top:16px}#top{height:600px}}
+@media(max-width:560px){.drive{gap:8px}.drive button{padding:0 12px;font-size:16px}.read b{font-size:27px}.title p{font-size:16px}#look span{width:100%}}
+@media(max-height:500px) and (orientation:landscape){#top{height:max(330px,100dvh)}.title{top:10px}.title p{display:none}.hud{bottom:8px;padding:8px 14px;gap:4px 24px}.drive button{min-height:46px}}
+</style>
+<a class="skip" href="#main">Passer la piste 3D</a>
+<header id="top">
+<canvas id="cv" aria-label="Piste d'athlétisme flottante en 3D vue de trois quarts, avec une coureuse aux cheveux courts et lunettes de vitesse"></canvas>
+<div class="title"><h1>Éva courir</h1><p>Mes entraînements et mes courses de 2024 à 2026, et les gens qui étaient là.</p></div>
+<div class="hud" id="hud">
+<div class="drive"><button id="slow">Freiner</button><div class="read"><b id="spd">8 km/h</b><span id="pace"></span></div><button id="fast">Accélérer</button></div>
+<div class="breath"><span>Souffle</span><div><i id="air"></i></div><p id="say" aria-live="polite">Rythme tranquille, elle peut tenir longtemps.</p></div>
+<div class="foot"><button data-play>Jouer au mini-jeu</button><button id="edit" aria-expanded="false" aria-controls="look">Changer son look</button></div>
+<div id="look" hidden></div>
+</div>
+</header>
+
+<style>
+#nav{position:sticky;top:0;z-index:5;background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line);display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 max(16px,calc((100vw - 1200px)/2),4vw)}
+#nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;font-size:15px;padding:0 12px;line-height:56px;border-bottom:4px solid transparent;border-top:4px solid transparent;height:60px;line-height:52px}
+#nav a:first-child{font:700 22px/52px "Saira Condensed","Arial Narrow",sans-serif;padding-left:0}
+#nav a:first-child{color:var(--track)}#nav a:hover{color:var(--track)}#nav a[aria-current]{border-bottom-color:var(--track)}
+#nav a:focus-visible{outline-offset:-4px;box-shadow:none}
+</style>
+<nav id="nav" aria-label="Sections"><a href="#top">Éva courir</a><a href="#bonus">Bonus</a><a href="#sum">Récap</a><a href="#maps">Cartes</a><a href="#train">Entraînements</a><a href="#crew">Team</a><i id="pg" aria-hidden="true"></i></nav>
+<style>
+#nav #pg{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--track);transform:scaleX(0);transform-origin:0 0}
+#mq{background:var(--track);color:#fff;overflow:hidden;position:relative;transform:rotate(-1.2deg) scale(1.02);margin:10px 0 -26px;z-index:2}
+#mq div{display:flex;width:max-content;animation:mq 34s linear infinite}
+#mq span{display:flex;align-items:center;gap:26px;padding:12px 13px;font:800 30px/1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#mq span::after{content:"";width:34px;height:22px;background:conic-gradient(#fff 25%,#0000 0 50%,#fff 0 75%,#0000 0) 0 0/11.3px 11px}
+#mq:hover div,#mq.off div{animation-play-state:paused}
+#mq button{position:absolute;right:max(10px,2vw);top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#a8432a;font-size:14px;padding:0}
+@keyframes mq{to{transform:translateX(-50%)}}
+.rv{opacity:0;transform:translateY(34px)}.rv.in{opacity:1;transform:none;transition:opacity .7s,transform .8s cubic-bezier(.2,.9,.25,1.1);transition-delay:var(--d,0s)}
+.gw i{transform:scaleX(0);transform-origin:0 50%}.gw.in i{transform:none;transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.gh i{transform:scaleY(0);transform-origin:50% 100%}.gh.in i{transform:none;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.bib,.med{transition:transform .25s,box-shadow .25s}.bib:hover,.med:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 14px 26px #c1543733}
+#vm div:hover svg{animation:sw .7s ease-in-out}@keyframes sw{25%{transform:rotate(9deg)}60%{transform:rotate(-7deg)}}#vm svg{transform-origin:50% 0}
+.o3{touch-action:pan-y;cursor:grab;display:block}
+.deco{position:absolute;z-index:3;width:180px;height:180px;right:max(16px,calc((100vw - 1200px)/2),4vw);top:-24px}
+#medals,#maps,#duel,#train,#pacing,#crew{position:relative}
+@media(max-width:760px){.deco{width:104px;height:104px;top:-54px;right:8px}#mq span{font-size:23px;padding:10px 9px;gap:18px}}
+</style>
+<main id="main">
+<noscript><p style="padding:24px">Cette page a besoin de JavaScript pour afficher la piste, les cartes et les statistiques.</p></noscript>
+<div id="mq"><div id="mt"></div><button id="mb" aria-label="Mettre le bandeau en pause"><span aria-hidden="true">II</span></button></div>
+
+
+
+
+<section class="band" id="bonus" aria-label="Compléments">
+<div class="bo"><button data-pop="p-wrap" style="--b:#2b7a8c;--f:#fff"><canvas class="o3" data-o="lunettes" width="300" height="300" aria-hidden="true"></canvas><b>Mon Wrapped</b><span>Mon année de course en huit écrans</span></button><button data-pop="p-med" style="--b:#ffd3a3;--f:#3b2a30"><canvas class="o3" data-o="medaille" width="300" height="300" aria-hidden="true"></canvas><b>Mes médailles</b><span>Les photos de mes six médailles</span></button><button data-pop="p-duel" style="--b:#fff;--f:#3b2a30"><canvas class="o3" data-o="chaussure" width="300" height="300" aria-hidden="true"></canvas><b>Comparer</b><span>Deux sorties, kilomètre par kilomètre</span></button><button data-pop="p-def" style="--b:#fff;--f:#3b2a30"><canvas class="o3" data-o="dossard" width="300" height="300" aria-hidden="true"></canvas><b>Mes défis</b><span><i id="vk" style="font-style:normal"></i> médailles virtuelles gagnées</span></button><button data-pop="p-roue" style="--b:#c15437;--f:#fff"><canvas class="o3" data-o="gourde" width="300" height="300" aria-hidden="true"></canvas><b>La roue</b><span>Elle choisit ma prochaine distance</span></button><button data-play style="--b:#2b7a8c;--f:#fff"><canvas class="o3" data-o="casquette" width="300" height="300" aria-hidden="true"></canvas><b>Mini-jeu</b><span>Cours, saute et bats ton record</span></button></div>
+</section>
+
+<style>
+#sum{display:grid;grid-template-columns:1fr 1fr;gap:28px 60px;align-items:end}
+#sum p{margin-top:16px;font-size:17px}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 28px}
+.nums b{display:block;white-space:nowrap;font:800 clamp(40px,6vw,64px)/1 "Saira Condensed","Arial Narrow",sans-serif}
+.nums span{color:var(--soft);font-size:15px}
+@media(max-width:760px){#sum{grid-template-columns:1fr}}
+</style>
+<section class="band" id="sum">
+<div><h2 id="sumT">95 km avec un dossard, en 14 départs</h2><p>De mon premier dossard d'avril 2024 à la Corrida de Noël de Muret : en courant, en marchant, et une fois côté bénévoles.</p></div>
+<div class="nums" id="nums"></div>
+</section>
+
+<style>
+#tab[hidden]{display:none}.lane{cursor:pointer}.lane:hover{background:#ffffff1f}.lane button{border:0;background:none;padding:0;min-height:0;text-align:left;font-weight:600}
+#al{background:var(--track);color:#fff;border-radius:12px;padding:20px clamp(14px,3vw,30px) 26px}#vw .lk{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+#pacing>p{margin:14px 0 22px;font-size:17px}
+#lanes{margin-top:22px;border-top:2px solid #fff}
+.lane{display:grid;grid-template-columns:230px 1fr;border-bottom:2px solid #ffffffb0;align-items:center;min-height:50px}
+.lane div:first-child{line-height:1.2;padding:6px 12px 6px 0;font-weight:600}
+.lane small{display:block;font-weight:400;font-size:14px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar i{height:16px;background:#fff;border-radius:0 8px 8px 0;flex:none}
+.lane.best .bar i{background:var(--sun)}
+.bar b{font:700 21px/1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.key{margin-top:14px;font-size:15px}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.rec b{display:block;font:800 clamp(38px,5vw,56px)/1 "Saira Condensed","Arial Narrow",sans-serif}
+.rec h3{font-size:22px;margin-bottom:6px}
+@media(max-width:640px){.lane{grid-template-columns:1fr;padding:8px 0}.lane div:first-child{padding:0 0 4px}.rec{grid-template-columns:1fr}}
+</style>
+<style>
+#recap{padding-top:0}
+#recap .pick{margin:0 0 18px}
+.fil{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+#tab{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#tab th{text-align:left;padding:0 12px 0 0;border-bottom:2px solid var(--ink)}
+#tab th button{border:0;background:none;padding:0;font-size:15px;font-weight:600}
+#tab th button[data-on]::after{content:" ↓"}#tab th button[data-on=up]::after{content:" ↑"}
+#tab td{padding:4px 12px 4px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+#tab tbody tr{cursor:pointer}
+#tab tbody tr:hover td{background:#fdeee5}
+#tab .n button{border:0;background:none;padding:0;text-align:left;font-size:17px;min-height:44px}
+#tab .n small{display:block;font-size:14px;color:var(--soft)}
+#tab .t{font:700 23px/1.1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#tab .best{background:var(--sun);color:var(--dark);border-radius:4px;padding:2px 7px;font:600 13px Figtree,system-ui,sans-serif;white-space:nowrap;display:inline-block}
+#cnt{margin-top:14px;color:var(--soft);font-size:15px}
+@media(max-width:760px){#tab .w{display:none}#tab .n button{font-size:16px}#tab td:nth-child(3),#tab td:nth-child(4){white-space:nowrap}}
+</style>
+<section class="band" id="recap">
+<div class="fil"><div class="pick" id="yf" role="group" aria-label="Filtrer par année"></div><div class="pick" id="kf" role="group" aria-label="Filtrer par distance"></div></div>
+<div class="pick" id="vw" role="group" aria-label="Affichage"><button data-v="a" aria-pressed="true">Allures</button><button data-v="t" aria-pressed="false">Tableau</button><button data-pop="p-dos" class="lk">Voir les dossards</button></div>
+<div id="al"><p>La plus rapide : Les Bacchantes, 8 km à 5'45 au kilomètre. Un couloir par course, plus la barre est longue, plus je courais vite. « ≈ » : chrono noté à la minute.</p><div id="lanes"></div></div>
+<table id="tab" hidden><thead><tr><th><button data-c="d" data-on="down">Course</button></th><th class="w"><button data-c="km">Distance</button></th><th><button data-c="t">Temps</button></th><th><button data-c="p">Allure</button></th><th class="w">Avec</th></tr></thead><tbody></tbody></table>
+<p id="cnt" aria-live="polite"></p>
+</section>
+
+
+
+<style>
+#maps{background:#e6f2f5}
+#maps>p{margin:12px 0 22px;font-size:17px}
+.mg{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+#zl h3{font-size:19px;margin:14px 0 6px}#zl h3:first-child{margin-top:0}
+#zl button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:0 12px;border-radius:4px;font-size:16px;align-items:center;min-height:40px}
+#zl button span{color:var(--soft);font-size:14px;font-weight:500;flex:none}
+#zl button:hover{background:#cfe6ec}
+#zl button[aria-pressed=true]{background:var(--track);color:#fff}#zl button[aria-pressed=true] span{color:inherit}
+#mapb{position:relative;border-radius:8px;overflow:hidden;background:#e6f2f5}
+#mapb img{display:block;width:100%;height:auto}
+#mapb svg{position:absolute;inset:0;width:100%;height:100%}
+#mapb polyline{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#mapb small{position:absolute;right:0;bottom:0;background:#ffffffe0;color:#3b2a30;padding:2px 8px;font-size:13px}#mapb a{color:inherit}
+#zp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}#zp:empty{display:none}#zp button{border:0;background:#cfe6ec;border-radius:4px;padding:0 12px;font-size:15px;min-height:40px}#zp button[aria-pressed=true]{background:var(--track);color:#fff}
+#ms{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#ms.z{touch-action:none}#ms.g{cursor:grabbing}#ms .k{transform:scale(calc(1/var(--z,1)))}
+#zb{position:absolute;right:10px;top:10px;display:grid;gap:6px}#zb button{width:46px;height:46px;border:0;border-radius:6px;background:#fff;color:#3b2a30;font-size:24px;line-height:1;box-shadow:0 1px 4px #0005}#zb button:hover{background:#ffd3a3}#zb button:disabled{opacity:.5;cursor:default;background:#fff}
+#ht{font-size:14px;margin-top:8px;color:var(--soft)}
+#ms .pl{cursor:pointer}#ms.c .pl{display:none}#ms text{font:700 21px Figtree,system-ui,sans-serif;fill:#3b2a30;stroke:#fff;stroke-width:5;paint-order:stroke}
+@media(max-width:860px){#ms text{display:none}}
+#zi{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0}
+#zi b{font:700 27px/1.1 "Saira Condensed","Arial Narrow",sans-serif}
+#zr{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto}
+#zr button{border:2px solid var(--line);background:var(--panel);border-radius:4px;padding:0 10px;font-size:14px;min-height:40px}
+#zr button.c{border-color:#cf4a26}#zr button.l{border-color:#14607a}
+#mm{margin-bottom:10px}#hl{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:10px;font-weight:600}#hl[hidden]{display:none}#hl i{width:min(200px,34vw);height:14px;border-radius:7px;background:linear-gradient(90deg,#ffcd8c,#f28c54,#c44a30,#781a42)}
+#lg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#lg button{display:flex;align-items:center;gap:9px;border:0;border-radius:4px;background:var(--panel);padding:0 14px 0 12px;font-size:15px}#lg i{width:26px;height:6px;border-radius:3px;background:#cf4a26}#lg .l i{background:#14607a}#lg button[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+#zr button[aria-pressed=true]{background:var(--track);color:#fff}
+#zs{display:none}
+@media(max-width:860px){.mg{grid-template-columns:1fr;gap:14px}#zl{display:none}#zs{display:block;margin-bottom:10px;width:100%;min-height:48px;font:600 16px Figtree,system-ui,sans-serif;border:2px solid var(--ink);border-radius:4px;background:var(--panel);color:var(--ink);padding:0 10px}}
+</style>
+<section class="band" id="maps"><canvas class="o3 deco" data-o="casquette" width="360" height="360" aria-hidden="true"></canvas>
+<h2>De l'Occitanie à la Nouvelle-Zélande</h2>
+<p>Choisis une région, puis un lieu ou une sortie pour zoomer sur le tracé. Les courses avec dossard ont un trait plus épais. La heatmap montre où je passe le plus souvent.</p>
+<div class="mg"><div id="zl"></div><div>
+<select id="zs" aria-label="Choisir une zone"></select>
+<div id="zp" role="group" aria-label="Lieux en Occitanie"></div>
+<div id="zi"></div>
+<div class="pick" id="mm" role="group" aria-label="Type de carte"><button data-m="t" aria-pressed="true">Tracés</button><button data-m="h" aria-pressed="false">Heatmap</button></div>
+<div id="hl" hidden><span>1 sortie</span><i></i><span id="hx"></span></div>
+<div id="lg" role="group" aria-label="Couleurs et filtre par distance"></div>
+<div id="mapb"><img id="mi" width="945" height="592" alt=""><svg id="ms" viewBox="0 0 1180 740" aria-hidden="true"></svg><div id="zb"><button id="zp1" aria-label="Zoomer">+</button><button id="zm1" aria-label="Dézoomer">−</button><button id="z01" aria-label="Revoir toute la carte" style="font-size:20px">⤢</button></div><small>© <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a></small></div>
+<p id="ht">Pince, double-clique ou utilise les boutons pour zoomer, puis fais glisser la carte.</p><div id="zr" style="margin-top:12px"></div></div></div>
+</section>
+
+
+<style>
+#train>p{margin:14px 0 0;font-size:17px}
+#steps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+#steps li{display:flex;flex-direction:column;justify-content:flex-end}
+#steps i{display:block;background:var(--grass);border-radius:4px 4px 0 0;order:2}
+#steps b{font:700 24px/1.05 "Saira Condensed","Arial Narrow",sans-serif}
+#steps span{font-size:14px;color:var(--soft);line-height:1.3;padding:2px 4px 8px 0}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 28px;margin-top:44px;border-top:2px solid var(--ink);padding-top:22px}
+.tot b{display:block;white-space:nowrap;font:800 clamp(34px,5vw,54px)/1 "Saira Condensed","Arial Narrow",sans-serif}
+.tot span{color:var(--soft);font-size:15px}
+#train h3{font-size:28px;margin-top:48px}
+#months{display:grid;grid-template-columns:repeat(36,1fr);gap:3px;height:210px;margin-top:18px;border-bottom:2px solid var(--ink)}
+#months button{border:0;background:none;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-height:0;font-size:13px}
+#months i{display:block;background:var(--track);border-radius:3px 3px 0 0}
+#months button[aria-pressed=true] i{background:var(--grass)}
+#months button:hover:not([aria-pressed=true]) i{opacity:.75}
+.yrs{display:grid;grid-template-columns:repeat(3,1fr);font-weight:600;padding-top:6px}
+#mlist{margin-top:18px;min-height:150px}
+#mlist h4{margin:0 0 6px;font-size:17px}
+#mlist table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums}
+#mlist td,#mlist th{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--line)}#mlist th{border:0;font-size:14px;color:var(--soft);font-weight:500}
+#speed{display:block;width:100%;height:300px;margin-top:14px}
+#speed text{font:14px Figtree,system-ui,sans-serif;fill:var(--soft)}
+@media(max-width:760px){#steps{grid-template-columns:1fr;gap:10px}#steps li{display:grid;grid-template-columns:1fr;gap:0}#steps i{height:12px!important;width:var(--w);border-radius:0 6px 6px 0}#steps span{padding:0 0 4px}.tot{grid-template-columns:1fr 1fr}#months{grid-template-columns:repeat(12,1fr);grid-auto-rows:104px;gap:12px 3px;height:auto;border:0}#months button{position:relative;padding-top:24px;border-bottom:2px solid var(--ink)}#months [data-y]::after{content:attr(data-y);position:absolute;left:0;top:0;font-weight:600;font-size:15px}.yrs{display:none}}
+</style>
+<section class="band" id="train"><canvas class="o3 deco" data-o="gourde" width="360" height="360" aria-hidden="true"></canvas>
+<h2>De 20 secondes de course à 12 km d'affilée</h2>
+<p>En janvier 2024, je commençais par des blocs de 20 secondes entrecoupés de marche. Trois mois plus tard, je tenais 30 minutes.</p>
+<ol id="steps"></ol>
+<div class="tot" id="tot"></div>
+<h3 id="mT"></h3>
+<p>Touche un mois pour voir ses sorties.</p>
+<div id="months"></div><div class="yrs"><span>2024</span><span>2025</span><span>2026</span></div>
+<div id="mlist" aria-live="polite"></div>
+<h3>De 7 km/h à 10 km/h en six mois</h3>
+<p>Un point par sortie. Les points rouges sont les courses avec dossard.</p>
+<svg id="speed" role="img" aria-label="Vitesse moyenne de chaque sortie, de janvier 2024 à décembre 2026"></svg>
+</section>
+
+
+<style>
+#crew{background:var(--mist)}
+#crew p{margin:14px 0 26px;font-size:17px}
+#people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+#people div{background:#fff;border-radius:12px;padding:14px 18px 16px}
+#people h3{font-size:26px;color:var(--track)}#people span{display:block;font-size:15px;line-height:1.35;margin-top:5px}
+#crew p{margin-bottom:18px}
+@media(max-width:760px){#people{gap:8px}#people div{padding:10px 10px 12px}#people h3{font-size:19px}#people span{font-size:13px;overflow-wrap:break-word}}
+</style>
+<section class="band" id="crew"><canvas class="o3 deco" data-o="dossard" width="360" height="360" aria-hidden="true"></canvas>
+<h2>Ma team</h2>
+<p>Ils ont couru avec moi ou crié au bord de la route.</p>
+<div class="pick" id="pt" role="group" aria-label="Trier ma team"></div>
+<div id="people" aria-live="polite"></div>
+</section>
+
+<style>
+#fin{background:var(--sun);position:relative;overflow:hidden;text-align:center;padding-top:0}
+.ck{height:44px;margin:0 calc(50% - 50vw);background:conic-gradient(var(--ink) 25%,#fff 0 50%,var(--ink) 0 75%,#fff 0) 0 0/44px 44px}
+#fw{font:800 clamp(72px,19vw,290px)/.86 "Saira Condensed","Arial Narrow",sans-serif;color:var(--track);display:flex;justify-content:center;margin:46px 0 0;max-width:none}
+#fw span{display:inline-block}
+#fin.in #fw span{animation:hop .7s calc(var(--i)*70ms) both cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{from{transform:translateY(60%) rotate(8deg);opacity:0}}
+#tp{position:relative;height:74px;margin:-26px calc(50% - 50vw) 0;pointer-events:none}
+#tp b{position:absolute;top:0;width:50.2%;height:58px;background:#fff;color:var(--grass);font:800 30px/58px "Saira Condensed","Arial Narrow",sans-serif;overflow:hidden;white-space:nowrap;border-block:6px solid var(--grass);line-height:46px}
+#tp b:first-child{left:0;text-align:right;transform-origin:0 50%}#tp b:last-child{right:0;text-align:left;transform-origin:100% 50%}
+#fin.in #tp b:first-child{animation:tl 1.5s 1s forwards cubic-bezier(.3,.7,.3,1)}#fin.in #tp b:last-child{animation:tr 1.5s 1s forwards cubic-bezier(.3,.7,.3,1)}
+@keyframes tl{30%{transform:rotate(-7deg)}to{transform:rotate(11deg) translateX(-34%)}}@keyframes tr{30%{transform:rotate(7deg)}to{transform:rotate(-11deg) translateX(34%)}}
+#fin>p{margin:22px auto 0;font-size:18px;max-width:34ch;position:relative}
+#kit{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:26px;position:relative}
+#kit figure{margin:0}#kit canvas{width:100%;height:auto;aspect-ratio:1}#kit figcaption{font-weight:600;font-size:15px}
+.go{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:8px;background:var(--track);color:#fff;font-size:19px;min-height:60px;padding:0 28px;margin-top:30px;position:relative;box-shadow:0 6px 0 #8f3a24}
+.go:hover{transform:translateY(2px);box-shadow:0 4px 0 #8f3a24}.go:active{transform:translateY(6px);box-shadow:none}
+#cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(max-width:760px){#kit{grid-template-columns:repeat(3,1fr)}#tp{margin-top:-8px;height:56px}#tp b{height:44px;font-size:22px;line-height:34px;border-width:5px}}
+#gm{border:0;padding:0;background:#fff;color:var(--ink);width:min(1040px,100vw);max-width:100vw;max-height:100dvh;border-radius:14px;overflow:hidden}
+#gm::backdrop{background:#3b2a30b0}
+#gm header{display:flex;align-items:center;gap:14px;padding:12px 16px}#gm header h2{font-size:30px;flex:1;max-width:none;white-space:nowrap}
+@media(max-width:560px){#gm header{gap:10px;padding:10px 12px}#gm header h2{font-size:20px}#gm #gs{gap:12px;font-size:19px}}
+#gm header button{width:46px;height:46px;border:0;border-radius:50%;background:var(--peach);font-size:20px;padding:0}
+#gs{display:flex;gap:22px;font:800 27px/1 "Saira Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}#gs small{display:block;font:500 13px Figtree,system-ui,sans-serif;color:var(--soft)}
+#gb{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#gc{display:block;width:100%;height:clamp(300px,52vh,420px);background:#fdeae0}
+#go{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px;background:#fff5eecc}
+#go[hidden]{display:none}#go h3{font-size:clamp(34px,6vw,54px);color:var(--track)}#go p{font-size:17px}#go .go{margin-top:6px}
+#gk{display:flex;gap:10px;padding:12px 16px 16px}#gk button{flex:1;min-height:58px;border:0;border-radius:8px;background:var(--grass);color:#fff;font-size:18px;touch-action:none}#gk button:last-child{background:var(--track)}
+#gh{padding:0 16px 16px;font-size:15px;color:var(--soft);max-width:none}
+@media(hover:hover) and (pointer:fine){#gk{display:none}#gh{padding-top:14px}}
+@media(hover:none){#gh{display:none}}
+</style>
+<section class="band" id="fin">
+<div class="ck"></div>
+<canvas id="cf" aria-hidden="true"></canvas>
+<h2 id="fw" aria-label="Finisher"></h2>
+<div id="tp" aria-hidden="true"><b>ARRIVÉE ARRIVÉE ARR</b><b>IVÉE ARRIVÉE ARRIVÉE</b></div>
+<p id="fp"></p>
+<div id="kit"></div>
+<button class="go" data-play>Jouer au mini-jeu</button>
+</section>
+<style>
+.pop{border:0;padding:0;width:min(1000px,calc(100vw - 20px));max-width:none;max-height:min(92dvh,900px);border-radius:16px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.pop::backdrop{background:#3b2a30a6}.pop[open]{animation:up .35s both}
+.pop .band{padding:34px clamp(18px,4vw,44px) 38px}
+.px{position:sticky;top:10px;display:block;margin:10px 10px -56px auto;z-index:6;width:46px;height:46px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px #3b2a3040;font-size:18px;padding:0}
+#bonus{background:var(--peach);padding-block:clamp(44px,5vw,66px) clamp(28px,4vw,48px)}
+.bo{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bo button{border:0;border-radius:14px;color:var(--f,#fff);background:var(--b);text-align:left;padding:18px 18px 20px;display:flex;flex-direction:column;min-height:196px;justify-content:flex-end;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.bo button:hover{transform:translateY(-5px);box-shadow:0 14px 24px #c1543733}
+.bo canvas{width:150px;height:150px;position:absolute;right:-4px;top:-2px;pointer-events:none}
+.bo b{font:700 28px/1.05 "Saira Condensed","Arial Narrow",sans-serif}.bo span{font-weight:500;font-size:15px;line-height:1.35;margin-top:4px}
+.go.sm{font-size:17px;min-height:52px;padding:0 22px}
+@media(max-width:820px){.bo{grid-template-columns:1fr 1fr;gap:10px}.bo button{min-height:176px;padding:14px}.bo canvas{width:112px;height:112px}.bo b{font-size:23px}.bo span{font-size:14px}}
+#p-dos .band{padding-top:26px}#p-dos .bh{padding-right:58px}#p-wrap .band{padding-block:28px}@media(max-width:820px){#wrap>div:first-child>p{display:none}#p-wrap h2{margin-bottom:14px}#p-wrap #wrap{gap:16px}#p-wrap #wy button{min-height:44px;padding:0 15px;font-size:17px}#p-wrap .pl2{margin-top:10px}}#p-wrap #st{height:min(600px,62dvh)}
+#p-def .band{background:var(--peach)}#p-def h3.h{margin-top:0;font-size:38px}
+#roue{text-align:center}#roue h2,#roue p{margin-inline:auto}#roue p{margin-top:10px}
+#rw{position:relative;width:min(380px,78vw);margin:26px auto 0}#rw svg{display:block;width:100%;height:auto}#rg{transform-origin:200px 200px;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+#rw::before{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);border:17px solid transparent;border-top:34px solid var(--ink);border-bottom:0;z-index:2}
+#rr{min-height:98px;margin-top:18px}#rr b{display:block;font:800 60px/1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--track)}#rr span{display:block;font-size:17px;margin-top:4px}
+#p-roue{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 16px)}#p-roue #roue{padding:26px 18px 20px}#roue h2{padding-inline:48px;font-size:clamp(25px,4.4vw,40px);max-width:none}#roue p{margin-top:6px}
+#rw{width:min(380px,74vw,calc(100dvh - 422px));margin-top:22px}#roue .go{margin-top:16px;min-width:200px;justify-content:center;text-align:center}#rr{min-height:128px;margin-top:14px}#rr b{font-size:46px}#rr span{font-size:16px;line-height:1.35}
+@media(max-height:640px) and (orientation:portrait){#roue p{display:none}#p-roue #roue{padding:18px 12px 12px}#roue h2{font-size:22px;padding-inline:46px}#rw{width:min(74vw,calc(100dvh - 366px))}#roue .go{min-height:50px;padding-block:10px;margin-top:12px}#rr{min-height:118px;margin-top:10px}#rr b{font-size:36px}#rr span{font-size:15px;margin-top:2px}}
+@media(max-height:560px) and (orientation:landscape){#p-roue{width:min(760px,calc(100vw - 20px))}#p-roue #roue{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto 1fr;column-gap:26px;padding:14px 18px;align-items:center}#rw{grid-column:1;grid-row:1/5;width:min(calc(100dvh - 66px),42vw);margin:18px 0 0}#roue h2,#roue p,#roue .go,#rr{grid-column:2;margin-top:4px}#roue h2{font-size:24px}#roue .go{justify-self:center;margin-top:8px}#rr{min-height:112px}#rr b{font-size:34px}#rr span{font-size:14px}}
+</style>
+<dialog class="pop" id="p-wrap" aria-label="Mon Running Wrapped"><button class="px" aria-label="Fermer">✕</button>
+<style>
+#wrap{background:var(--peach);display:grid;grid-template-columns:1fr min(400px,100%);gap:30px 70px;align-items:center}
+#wrap p{margin:14px 0 22px;font-size:17px}
+#wy button{font-size:20px;min-height:52px;padding:0 22px}
+.pl2{display:flex;gap:8px;margin-top:22px;align-items:center}
+.pl2 button{border:0;background:var(--grass);color:#fff;border-radius:6px;padding:0 18px;min-height:48px}
+.pl2 button.o{background:#fff;color:var(--ink);width:52px;padding:0;font-size:20px}
+#st{position:relative;height:640px;border-radius:22px;overflow:hidden;background:var(--b,#c15437);color:var(--f,#fff);transition:background .35s;box-shadow:0 18px 40px #c1543740;cursor:pointer;display:flex;flex-direction:column}
+#sg{display:flex;gap:5px;padding:16px 18px 0}#sg i{flex:1;height:5px;border-radius:3px;background:currentColor;opacity:.28}#sg i.on{opacity:1}
+#sb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 28px 30px;gap:12px;animation:up .45s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+#sb h3{font-size:30px}#sb .big{font:800 112px/.9 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#sb .big small{font-size:46px}#sb p{margin:0;font-size:18px;line-height:1.4}
+#sb ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px}#sb li{border-top:2px solid currentColor;padding-top:8px;display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:16px}
+#sb li b{font:700 34px/1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+#sb .ms{display:flex;gap:5px;align-items:end;height:170px}#sb .ms i{flex:1;background:currentColor;border-radius:3px 3px 0 0;opacity:.4}#sb .ms i.on{opacity:1}
+#sb .ml{display:flex;gap:5px;font-size:13px;margin-top:-6px}#sb .ml span{flex:1;text-align:center}
+#sb svg{width:100%;height:auto;overflow:visible}#sb path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:dr 2.2s .2s both ease-in-out}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#sb .mini{display:grid;grid-template-columns:1fr 1fr;gap:18px}#sb .mini path{stroke-width:4}#sb .mini span{font-size:14px;display:block;margin-top:4px}
+#sb .g{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}#sb .g b{display:block;font:800 42px/1 "Saira Condensed","Arial Narrow",sans-serif;white-space:nowrap}#sb .g span{font-size:15px}
+@media(max-width:820px){#wrap{grid-template-columns:1fr}#st{height:600px}}
+</style>
+<section class="band" id="wrap">
+<div><h2>Mon Running Wrapped</h2><p>Mon année de course en huit écrans. Touche l'écran pour avancer, ou lance la lecture.</p>
+<div class="pick" id="wy" role="group" aria-label="Choisir l'année"></div>
+<div class="pl2"><button class="o" id="wp" aria-label="Écran précédent">←</button><button id="wg">Lire</button><button class="o" id="wn" aria-label="Écran suivant">→</button></div></div>
+<div id="st"><div id="sg"></div><div id="sb" aria-live="polite"></div></div>
+</section>
+</dialog>
+<dialog class="pop" id="p-dos" aria-label="Tous mes dossards"><button class="px" aria-label="Fermer">✕</button>
+<style>
+#bibs{padding-top:0}
+.bh{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}
+.bh div{flex:none;display:flex;gap:8px}.bh button{flex:none;width:48px;height:48px;border:2px solid var(--ink);background:none;border-radius:4px;font-size:20px;padding:0}
+.bh button:hover{background:var(--sun);color:var(--dark)}
+.grid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:4px;padding:4px 4px 18px;scrollbar-color:var(--grass) var(--line)}
+.grid .bib{flex:0 0 min(300px,84vw);scroll-snap-align:start}
+.bib.on{outline:4px solid var(--grass);outline-offset:-1px}
+.bib{position:relative;background:#fff;color:#3b2a30;border:1px solid #ead6cc;border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.bib header{background:var(--c);color:var(--t,#fff);padding:12px 34px 10px;text-align:center;font-weight:600;font-size:15px}
+.bib::before,.bib::after{content:"";position:absolute;top:10px;width:11px;height:11px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px #0006}
+.bib::before{left:12px}.bib::after{right:12px}
+.bib .t{font:800 60px/1 "Saira Condensed","Arial Narrow",sans-serif;text-align:center;padding:18px 8px 4px;font-variant-numeric:tabular-nums}
+.bib .t.s{font-size:40px;padding:28px 8px 14px}
+.bib h3{font-size:23px;text-align:center;padding:0 16px}
+.bib .d{text-align:center;font-size:15px;color:#75636a;padding:2px 12px 14px}
+.bib dl{margin:0;padding:12px 16px;border-top:1px dashed #dcc6bc;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:15px;flex:1;align-content:start}
+.bib dt{color:#75636a}.bib dd{margin:0;font-weight:600}
+.km{display:flex;gap:3px;align-items:flex-end;height:46px;margin:0 16px}.km i{flex:1;background:#e3a48e;border-radius:2px 2px 0 0}.km i.q{background:#2b7a8c}.kc{font-size:14px;color:#75636a;padding:6px 16px 12px}
+.bib button{border:0;background:#fdeee5;color:#3b2a30;width:100%;font-size:15px}
+.bib button+button{border-top:1px solid #ead6cc}
+.bib button:hover{background:var(--sun)}
+</style>
+<section class="band" id="bibs">
+<div class="bh"><h2>Tous mes dossards</h2><div><button id="pv" aria-label="Dossards précédents">←</button><button id="nx" aria-label="Dossards suivants">→</button></div></div>
+<div class="grid" id="cards" tabindex="0" aria-label="Dossards, à faire défiler"></div>
+</section>
+</dialog>
+<dialog class="pop" id="p-def" aria-label="Mes défis virtuels"><button class="px" aria-label="Fermer">✕</button>
+<section class="band"><h3 class="h" id="vt"></h3><p>Une médaille virtuelle pour chaque record ou défi. Elles se calculent avec mes sorties.</p>
+<div id="vm"></div>
+</section>
+</dialog>
+<dialog class="pop" id="p-roue" aria-label="La roue des kilomètres"><button class="px" aria-label="Fermer">✕</button>
+<section class="band" id="roue"><h2>La roue choisit ma prochaine sortie</h2><p>De 4 à 10 km. Pas le droit de négocier.</p>
+<div id="rw"><svg viewBox="0 0 400 400" aria-hidden="true"><g id="rg"></g><circle cx="200" cy="200" r="36" fill="#fff" stroke="#3b2a30" stroke-width="6"/></svg></div>
+<button class="go" id="rb">Lancer la roue</button><div id="rr" aria-live="polite"></div></section>
+</dialog>
+<style>#p-med .band,#p-duel .band{padding-top:26px}#p-med h2,#p-duel h2{padding-right:60px;font-size:clamp(28px,4vw,42px)}#p-med .meds{margin-top:22px}#p-duel h2{max-width:none}@media(max-width:1000px){.bo button canvas{width:96px;height:96px}}@media(max-width:820px){.bo button canvas{width:74px!important;height:74px!important}.bo button{min-height:186px}#p-med .meds *{overflow-wrap:normal}#p-med .meds b{font-size:clamp(22px,7vw,28px)}#p-med .meds strong{font-size:18px}}</style>
+<dialog class="pop" id="p-med" aria-label="Mes médailles"><button class="px" aria-label="Fermer">✕</button>
+<style>
+#medals{background:var(--peach)}
+.med{color:#fff}
+#medals h3.h{font-size:30px;margin-top:52px}#medals h3.h+p{margin-top:8px}
+#vm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr));gap:30px 18px;margin-top:26px}
+#vm div{text-align:center}#vm svg{width:128px;height:auto;display:block;margin:0 auto 8px}
+#vm b{display:block;font:700 22px/1.1 "Saira Condensed","Arial Narrow",sans-serif}#vm span{font-size:14px;color:var(--soft);display:block;line-height:1.35;margin-top:3px}
+#vm .no svg{opacity:.55;filter:grayscale(1)}#vm em{display:block;height:8px;border-radius:4px;background:#f2d9cc;margin:8px auto 0;max-width:130px;overflow:hidden}#vm em i{display:block;height:100%;background:var(--grass)}
+.meds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.med.p{background:#fff;color:var(--ink);--h:var(--track)}
+.med{margin:0;border-radius:14px;overflow:hidden;background:var(--m);text-align:center}
+.med img{display:block;width:100%;height:auto}
+.med figcaption{padding:4px 16px 26px}
+.med b{display:block;font:800 clamp(40px,6vw,58px)/1 "Saira Condensed","Arial Narrow",sans-serif;color:var(--h)}
+.med strong{display:block;font:700 27px/1.1 "Saira Condensed","Arial Narrow",sans-serif}
+.med span{font-size:15px}
+@media(max-width:900px){.meds{grid-template-columns:1fr 1fr;gap:14px}.med figcaption{padding:4px 10px 18px}.med b{font-size:36px}.med strong{font-size:20px}.med span{font-size:14px}}
+</style>
+<section class="band" id="medals">
+<h2>Mes médailles</h2>
+<div class="meds">
+<figure class="med p"><img src="medaille-muret-2026.webp" width="720" height="656" loading="lazy" alt="Médaille ronde rouge et verte de la Corrida de Noël de Muret 2026, ruban rayé"><figcaption><strong>Corrida de Noël de Muret</strong><b>40'29</b><span>20 décembre 2026, avec <i data-nom="L." style="font-style:normal">L.</i></span></figcaption></figure>
+<figure class="med" style="--m:#33235c;--h:#ffa51f"><img src="medaille-2026.webp" width="720" height="656" loading="lazy" alt="Médaille 2026 des 10K du Capitole : croix occitane sur un hexagone orange, ruban orange"><figcaption><strong>10 km du Capitole</strong><b>1h11'25</b><span>1er novembre 2026, avec <i data-nom="Ni." style="font-style:normal">Ni.</i></span></figcaption></figure>
+<figure class="med p"><img src="medaille-stade-2026.webp" width="720" height="656" loading="lazy" alt="Médaille dorée du Stade Toulousain, ruban rouge"><figcaption><strong>10 km du Stade Toulousain</strong><b>Bénévole</b><span>6 septembre 2026, avec <i data-nom="C." style="font-style:normal">C.</i></span></figcaption></figure>
+<figure class="med p"><img src="medaille-levis-2026.webp" width="720" height="656" loading="lazy" alt="Médaille 2026 du Demi-marathon de Lévis, jaune et noire, ruban turquoise"><figcaption><strong>Demi-marathon de Lévis, 5 km</strong><b>32 min</b><span>2 mai 2026, Canada</span></figcaption></figure>
+<figure class="med" style="--m:#2e265c;--h:#f7b7cf"><img src="medaille-2025.webp" width="720" height="656" loading="lazy" alt="Médaille 2025 des 10K du Capitole : médaille ronde en bois, Stadium et Capitole, ruban rose"><figcaption><strong>10 km du Capitole</strong><b>1h03</b><span>2 novembre 2025, en solo</span></figcaption></figure>
+<figure class="med p"><img src="medaille-stade-2025.webp" width="720" height="656" loading="lazy" alt="Médaille argentée des 10 km du Stade 2025, ruban noir et rouge"><figcaption><strong>10 km du Stade Toulousain</strong><b>1h29'10</b><span>7 septembre 2025, avec <i data-nom="C." style="font-style:normal">C.</i></span></figcaption></figure>
+</div>
+<button class="go sm" data-pop="p-def">Voir mes défis virtuels</button>
+</section>
+</dialog>
+<dialog class="pop" id="p-duel" aria-label="Comparer deux sorties"><button class="px" aria-label="Fermer">✕</button>
+<style>
+#duel>p:not([id]){margin:12px 0 18px;font-size:17px}
+.ds{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.ds label{font-weight:600;display:grid;gap:6px;border-top:6px solid var(--k);padding-top:10px}
+.ds select{width:100%;min-height:50px;font:500 16px Figtree,system-ui,sans-serif;border:2px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:0 10px}
+#dv{font:700 clamp(24px,3.4vw,34px)/1.15 "Saira Condensed","Arial Narrow",sans-serif;margin:26px 0 6px;max-width:34ch}
+#dr{margin-top:20px}
+.dk{display:grid;grid-template-columns:62px 1fr 92px 1fr 62px;gap:10px;align-items:center;min-height:46px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.dk b{font:700 21px/1 "Saira Condensed","Arial Narrow",sans-serif}.dk b:last-child{text-align:right}
+.dk div{height:18px;display:flex}.dk div:first-of-type{justify-content:flex-end}
+.dk i{display:block;height:100%;border-radius:4px;background:var(--k);opacity:.38}.dk i.w{opacity:1}
+.dk span{text-align:center;font-size:14px;line-height:1.25}.dk span strong{display:block;font-size:15px}
+@media(max-width:620px){.ds{grid-template-columns:1fr}.dk{grid-template-columns:44px 1fr 70px 1fr 44px;gap:6px}.dk b{font-size:18px}.dk span{font-size:13px}}
+</style>
+<section class="band" id="duel">
+<h2>Comparer deux sorties, kilomètre par kilomètre</h2>
+<p>Choisis un duel tout prêt ou tes deux sorties. La barre la plus vive gagne le kilomètre.</p>
+<div class="pick" id="dp" role="group" aria-label="Duels proposés"></div>
+<div class="ds"><label style="--k:var(--track)">Sortie A<select id="da"></select></label><label style="--k:var(--grass)">Sortie B<select id="db"></select></label></div>
+<p id="dv" aria-live="polite"></p><p id="dn" style="margin:0"></p>
+<div id="dr"></div>
+</section>
+</dialog>
+<dialog id="gm" aria-labelledby="gt">
+<header><h2 id="gt">Cours, Eva !</h2><div id="gs"><div><span id="g1">0,00 km</span><small>distance</small></div><div><span id="g2">0,00 km</span><small>record</small></div></div><button id="gx" aria-label="Fermer le jeu">✕</button></header>
+<div id="gb"><canvas id="gc" aria-label="Jeu de course : saute ou baisse-toi pour éviter les obstacles"></canvas><div id="go"><h3 id="g3">Prête ?</h3><p id="g4">Saute les cônes, les haies et les flaques. Baisse-toi sous les pigeons. Attrape les gourdes pour gagner 100 m.</p><button class="go" id="g5">C'est parti</button></div></div>
+<div id="gk"><button id="gd">Se baisser</button><button id="gu">Sauter</button></div>
+<p id="gh">Espace ou ↑ pour démarrer et sauter, ↓ pour se baisser, Échap pour quitter.</p>
+</dialog>
+
+</main>
+<footer class="band"><details><summary>Sources et méthode</summary>
+<p>Classements et chronos à la seconde de la Corrida de Muret 2026, de la Sein'gulière 2025, de la Foulée pour la vie 2025 et des 10 km du Stade Toulousain 2025 : <a href="https://resultat.chrono-start.net/ranks/chrono-start">Chronostart</a>. Les autres temps viennent de mes notes. Les entraînements, les lignes « Appli » et les temps au kilomètre viennent de Decathlon Coach (calculés avec les tracés GPS pour les séances fractionnées du début 2024), dont le GPS compte souvent un peu plus que la distance officielle. Sur les cartes, les entraînements sont coupés de 250 m au départ et à l'arrivée.</p>
+<p>La distance de la Course des Lumières et d'Odyssea (5 km) est déduite des tracés GPS.</p>
+</details></footer>
+<style>
+#sign{background:var(--track);color:#fff;display:flex;flex-wrap:wrap;gap:24px 40px;justify-content:space-between;align-items:center}
+#sign h2{font-size:clamp(28px,4vw,40px);max-width:none}#sign p{margin-top:8px;font-size:17px}
+#sign div:last-child{display:flex;flex-wrap:wrap;gap:12px}
+#sign a{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid #fff;color:#fff}
+#sign a.m{background:#fff;color:#a8432a}#sign a:hover{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+</style>
+<section class="band" id="sign" aria-label="À propos">
+<div><h2>Une app imaginée et réalisée par Eva Billaud</h2><p>Chef de projet digital et UX/UI designer à Toulouse. Et coureuse, bien sûr.</p></div>
+<div><a class="m" href="../">Retour à mon portfolio</a><a href="#top">Revenir à la piste</a></div>
+</section>
+
+<script src="surnoms.js" defer></script>
+<script src="three.min.js" defer></script>
+<script src="app.js" defer></script>
+</body></html>
