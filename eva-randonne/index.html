@@ -28,7 +28,7 @@ button{font:700 17px Overpass,system-ui,sans-serif;cursor:pointer;border:0;borde
 @media(max-width:760px){.hud{grid-template-columns:1fr;bottom:16px}.title{top:16px}.drive button{padding-inline:12px;font-size:16px}.read b{font-size:22px}}
 </style>
 <header id="top">
-<canvas id="cv" aria-label="Montagne enneigée flottante en 3D, avec une randonneuse aux cheveux courts qui monte un sentier vers le sommet"></canvas>
+<canvas id="cv" aria-label="Montagne enneigée flottante en 3D, avec une randonneuse en casquette et chemise verte qui monte un sentier vers le sommet"></canvas>
 <div class="title"><h1>Éva Randonner</h1><p>Mes sentiers de 2025 et 2026, de la Nouvelle-Zélande aux Pyrénées.</p></div>
 <div class="hud" id="hud">
 <div class="drive"><button id="slow">Ralentir</button><div class="read"><b id="spd"></b><span id="alt"></span></div><button id="fast">Accélérer</button></div>
@@ -204,25 +204,72 @@ const clouds=[[-20,3.5,-4,.9],[18,10.5,-6,1.15],[-17,-4,7,.9],[20,-3,3,1.1],[3,-
 const NF=260,fp=new Float32Array(NF*3);for(let i=0;i<NF;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*12;fp[i*3]=Math.sin(a)*r;fp[i*3+1]=4+rnd()*14;fp[i*3+2]=Math.cos(a)*r}
 const fg=new W.BufferGeometry();fg.setAttribute('position',new W.BufferAttribute(fp,3));isle.add(new W.Points(fg,new W.PointsMaterial({color:'#fff',size:.16,transparent:true,opacity:.9})));
 
-// ---------- Éva : cheveux courts, lunettes, veste verte, sac et bâtons
-const ro=new W.Group();ro.scale.setScalar(1.25);isle.add(ro);const B={a:[],l:[]};
-{const sk=mat('#f6d3b8'),ha=mat('#5a3420',{roughness:.6}),ja=mat('#d98324'),pa=mat('#4a3324'),bo=mat('#7a4a2b'),wh=mat('#fff'),bg=mat('#2f5d3a'),bg2=mat('#f2c14e'),ik=mat('#33251a',{roughness:.3});
- const G=(to,x,y,z)=>{const g=new W.Group();g.position.set(x,y,z);to.add(g);return g},cap=(r,l,m,to,y,z=0)=>add(new W.CapsuleGeometry(r,l,6,14),m,0,y,z,to);
- const b=B.b=G(ro,0,1.12,0);add(new W.SphereGeometry(.235,18,14),pa,0,0,0,b).scale.set(1.08,.8,.88);
- const t=B.u=G(b,0,.08,0);cap(.225,.34,ja,t,.33).scale.set(1.08,1,.84);cap(.12,.05,ja,t,.66);
- // sac à dos
- const s=G(t,0,.38,-.33);const q=add(new W.CapsuleGeometry(.24,.34,6,14),bg,0,.02,0,s);q.scale.set(1.05,1,.75);add(new W.SphereGeometry(.15,14,10),bg,0,-.1,-.16,s).scale.set(1.15,.9,.6);const mt=add(new W.CylinderGeometry(.095,.095,.56,14),bg2,0,.42,0,s);mt.rotation.z=Math.PI/2;
- for(const k of [1,-1]){const e=add(new W.TorusGeometry(.21,.032,8,20,Math.PI*1.1),bg,k*.15,.42,.02,t);e.rotation.set(0,Math.PI/2,0);e.rotation.z=0;e.scale.set(1,1.1,1)}
- const h=B.h=G(t,0,.98,0);add(new W.SphereGeometry(.265,24,20),sk,0,0,0,h).scale.set(.95,1.06,.97);
- add(new W.SphereGeometry(.292,24,16,0,Math.PI*2,0,Math.PI*.56),ha,0,.015,-.025,h).rotation.x=-.42;add(new W.SphereGeometry(.28,20,16,0,Math.PI*2,0,Math.PI*.62),ha,0,0,-.04,h).rotation.x=-1.1;
- add(new W.SphereGeometry(.27,18,14),ha,0,-.045,-.085,h).scale.set(1.08,1,.88);
- const f=add(new W.SphereGeometry(.17,16,12),ha,-.05,.165,.135,h);f.scale.set(1.25,.62,.85);f.rotation.set(.45,0,.3);const f2=add(new W.SphereGeometry(.13,16,12),ha,.13,.165,.125,h);f2.scale.set(1,.6,.85);f2.rotation.set(.45,0,-.6);
- const vz=(r,a,n,m)=>add(new W.SphereGeometry(r,32,8,Math.PI/2-1.3,2.6,a,n),m,0,0,0,h);vz(.298,1.36,.34,new W.MeshStandardMaterial({color:'#3a2a1c',metalness:.35,roughness:.12,side:W.DoubleSide}));vz(.304,1.3,.08,mat('#fff',{side:W.DoubleSide}));
- add(new W.SphereGeometry(.027,8,8),sk,0,-.05,.262,h);for(const k of [1,-1])add(new W.SphereGeometry(.045,10,8),mat('#ee8f80'),k*.155,-.1,.195,h).scale.z=.4;
- const mo=add(new W.TorusGeometry(.045,.011,6,14,Math.PI),mat('#a33a35'),0,-.115,.235,h);mo.rotation.z=Math.PI;
- for(const k of [1,-1]){const a=G(t,k*.29,.53,0);a.rotation.z=k*.14;add(new W.SphereGeometry(.1,12,10),ja,0,0,0,a);cap(.075,.2,ja,a,-.16);const e=G(a,0,-.32,0);cap(.066,.18,ja,e,-.12);add(new W.SphereGeometry(.075,10,8),pa,0,-.28,0,e);const p=G(e,0,-.28,0);add(new W.CylinderGeometry(.018,.012,1.2,8),bg2,0,-.46,0,p);add(new W.CylinderGeometry(.03,.03,.16,8),ik,0,.1,0,p);add(new W.CylinderGeometry(.06,.06,.015,12),ik,0,-.95,0,p);B.a.push([a,e,p]);
-  const l=G(b,k*.12,-.04,0);cap(.12,.3,pa,l,-.24);const n=G(l,0,-.52,0);cap(.095,.28,pa,n,-.2);cap(.1,.05,wh,n,-.36);const o=add(new W.CapsuleGeometry(.092,.15,6,10),bo,0,-.48,.05,n);o.rotation.x=Math.PI/2;add(new W.BoxGeometry(.18,.05,.32),ik,0,-.565,.05,n);B.l.push([l,n])}
- ro.traverse(o=>{if(o.isMesh)o.castShadow=true})}
+// ---------- Éva : casquette verte, chemise verte, pantalon noir, sac à dos et bâtons (style illustration)
+/* Personnage 3D, style illustration : aplats de couleur et contours noirs (casquette verte, chemise verte, pantalon noir, baskets vert et gris) */
+const mkChar=(W,add,ro,o)=>{
+ const TN=(()=>{const c=document.createElement('canvas');c.width=2;c.height=1;const x=c.getContext('2d');x.fillStyle='#a9a9a9';x.fillRect(0,0,1,1);x.fillStyle='#fff';x.fillRect(1,0,1,1);const t=new W.CanvasTexture(c);t.minFilter=t.magFilter=W.NearestFilter;t.generateMipmaps=false;return t})();
+ const tm=c=>new W.MeshToonMaterial({color:c,gradientMap:TN,emissive:c,emissiveIntensity:.04});
+ const OL=new W.MeshBasicMaterial({color:'#17100d',side:W.BackSide});
+ OL.onBeforeCompile=s=>{s.uniforms.ot={value:o.ot};s.vertexShader='uniform float ot;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*ot;')};
+ const ad=(g,m,x=0,y=0,z=0,to,ol=true)=>{const q=add(g,m,x,y,z,to);if(ol){const l=new W.Mesh(g,OL);l.userData.ol=1;q.add(l)}return q};
+ const G=(p,x,y,z)=>{const g=new W.Group();g.position.set(x,y,z);p.add(g);return g};
+ const cap=(r,l,m,p,y,z=0)=>ad(new W.CapsuleGeometry(r,l,6,14),m,0,y,z,p);
+ const hike=o.mode==='hike',B={a:[],l:[]};
+ const sk=tm(o.skin),ha=tm(o.hair),to=tm(o.top),bt=tm(o.bot),wh=tm('#f4f4f4'),gy=tm('#a9adb3'),gr=tm('#6fa780'),cp=tm(o.capc),ink=tm('#1b1b1f'),br=tm('#2a1c18');
+ // bassin et torse
+ const b=B.b=G(ro,0,1.12,0);ad(new W.SphereGeometry(.235,18,14),bt,0,0,0,b).scale.set(1.1,.82,.92);
+ const u=B.u=G(b,0,.08,0);cap(.225,.34,to,u,.33).scale.set(1.1,1,.86);
+ if(hike){ad(new W.CylinderGeometry(.245,.27,.2,22),to,0,.1,0,u).scale.set(1.1,1,.88);
+  ad(new W.SphereGeometry(.085,12,10),ink,0,.655,.135,u).scale.set(1,1,.5);
+  for(const k of [1,-1]){const c=ad(new W.BoxGeometry(.13,.07,.03),to,k*.075,.675,.19,u);c.rotation.set(-.35,0,-k*.7)}
+  for(const y of [.5,.37,.24])ad(new W.SphereGeometry(.016,8,6),ink,0,y,.2,u,false)}
+ else if(o.bib){for(const s of [1,-1]){const q=add(new W.PlaneGeometry(.34,.24),new W.MeshBasicMaterial({map:o.bib}),0,.34,s*.186,u);if(s<0)q.rotation.y=Math.PI}}
+ cap(.075,.1,sk,u,.68);
+ // sac à dos (randonnée)
+ if(o.pack){const bg=tm('#36604f'),bg2=tm('#2b4e40'),mt=tm('#e7e0cf'),s=G(u,0,.38,-.33);
+  ad(new W.CapsuleGeometry(.24,.34,6,14),bg,0,.02,0,s).scale.set(1.05,1,.75);ad(new W.SphereGeometry(.15,14,10),bg2,0,-.1,-.16,s).scale.set(1.15,.9,.6);
+  const m=ad(new W.CylinderGeometry(.095,.095,.56,14),mt,0,.42,0,s);m.rotation.z=Math.PI/2;
+  for(const k of [1,-1]){const e=ad(new W.TorusGeometry(.21,.032,8,20,Math.PI*1.1),bg2,k*.15,.42,.02,u,false);e.rotation.set(0,Math.PI/2,0);e.scale.set(1,1.1,1)}}
+ // tête
+ const h=B.h=G(u,0,.98,0);ad(new W.SphereGeometry(.285,26,20),sk,0,0,0,h).scale.set(1,1.04,.98);
+ for(const k of [1,-1])ad(new W.SphereGeometry(.052,10,8),sk,k*.278,-.02,0,h).scale.set(.6,1,.9);
+ ad(new W.SphereGeometry(.3,24,16,0,Math.PI*2,0,Math.PI*.7),ha,0,.01,-.035,h).rotation.x=-.12;
+ for(const k of [1,-1]){ad(new W.SphereGeometry(.1,12,10),ha,k*.105,.1,.222,h).scale.set(1.2,.62,.62);ad(new W.BoxGeometry(.04,.13,.09),ha,k*.262,.02,.08,h,false)}
+ for(const k of [1,-1]){ad(new W.SphereGeometry(.03,10,8),tm('#0d4f96'),k*.098,-.005,.262,h,false);const w=ad(new W.CapsuleGeometry(.011,.07,4,6),br,k*.1,.082,.265,h,false);w.rotation.z=Math.PI/2-k*.16}
+ ad(new W.SphereGeometry(.026,8,8),sk,0,-.06,.283,h,false);
+ B.mo=ad(new W.TorusGeometry(.05,.012,6,14,Math.PI),br,0,-.105,.262,h,false);B.mo.rotation.z=Math.PI;
+ if(o.cap){const c=ad(new W.SphereGeometry(.3,28,16,0,Math.PI*2,0,Math.PI*.5),cp,0,.118,-.015,h);c.scale.set(1.02,.82,1.05);
+  ad(new W.SphereGeometry(.03,10,8),cp,0,.358,-.015,h,false);
+  const v=ad(new W.CylinderGeometry(.27,.27,.03,26,1,false,-Math.PI/2,Math.PI),cp,0,.1,.12,h);v.rotation.x=.1;v.scale.set(1.02,1,.98)}
+ else ad(new W.SphereGeometry(.31,24,16,0,Math.PI*2,0,Math.PI*.5),ha,0,.09,-.02,h);
+ B.t=G(h,0,.1,-.27);
+ if(o.coiffure===1){ad(new W.SphereGeometry(.07,10,8),to,0,0,-.02,B.t);cap(.085,.34,ha,B.t,-.2,-.09).rotation.x=.25}
+ if(o.coiffure===2)ad(new W.SphereGeometry(.145,14,12),ha,0,.12,-.03,B.t);
+ if(o.coiffure===3)for(const x of [-.17,0,.17]){const q=cap(.1,.36,ha,B.t,-.3,.05+Math.abs(x)*.5);q.position.x=x}
+ // bras : manches relevées (randonnée) ou manches courtes (course)
+ for(const k of [1,-1]){
+  const a=G(u,k*.29,.53,0);a.rotation.z=k*.14;ad(new W.SphereGeometry(.105,14,10),to,0,0,0,a);
+  if(hike)cap(.078,.2,to,a,-.16);else{cap(.07,.2,sk,a,-.16);cap(.085,.07,to,a,-.07)}
+  const e=G(a,0,-.32,0);if(hike){const r=ad(new W.TorusGeometry(.076,.032,8,16),to,0,-.01,0,e);r.rotation.x=Math.PI/2}
+  cap(.064,.18,sk,e,-.12);ad(new W.SphereGeometry(.076,12,10),sk,0,-.28,0,e);
+  let p;if(o.poles){p=G(e,0,-.28,0);ad(new W.CylinderGeometry(.018,.012,1.2,8),tm('#e7e0cf'),0,-.46,0,p,false);ad(new W.CylinderGeometry(.034,.034,.16,8),ink,0,.1,0,p,false);ad(new W.CylinderGeometry(.06,.06,.015,12),ink,0,-.95,0,p,false);B.a.push([a,e,p])}else B.a.push([a,e]);
+  // jambes : pantalon noir (rando) ou short noir (course), chaussettes grises, baskets vert et gris
+  const l=G(b,k*.12,-.04,0);
+  if(hike){cap(.125,.3,bt,l,-.24)}else{cap(.1,.3,sk,l,-.24);cap(.135,.15,bt,l,-.16)}
+  const n=G(l,0,-.52,0);
+  if(hike){cap(.098,.26,bt,n,-.19);ad(new W.CylinderGeometry(.1,.112,.05,14),bt,0,-.38,0,n)}else cap(.078,.28,sk,n,-.2);
+  ad(new W.CapsuleGeometry(.074,.08,6,10),gy,0,-.4,0,n);
+  const f=G(n,0,0,.05);
+  ad(new W.CapsuleGeometry(.093,.14,6,10),gy,0,-.49,0,f).rotation.x=Math.PI/2;
+  ad(new W.SphereGeometry(.088,12,10),gr,0,-.485,.115,f).scale.set(1,.85,.9);ad(new W.SphereGeometry(.082,12,10),gr,0,-.49,-.105,f).scale.set(1,.9,.7);
+  ad(new W.BoxGeometry(.2,.05,.34),wh,0,-.565,0,f);
+  for(const d of [-.02,.05]){const s=ad(new W.BoxGeometry(.012,.03,.08),wh,k*.095,-.5,d,f,false);s.rotation.x=.6}
+  B.l.push([l,n])}
+ return B};
+
+const ro=new W.Group();ro.scale.setScalar(1.25);isle.add(ro);
+const B=mkChar(W,add,ro,{mode:'hike',ot:.024,skin:'#f6d3b8',hair:'#4a2e20',top:'#3d6b5c',bot:'#1b1b1f',capc:'#3d6b5c',cap:true,pack:true,poles:true,coiffure:0});
+ro.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.ol})
 
 let small=false,D=60,drag=null,spin=0;
 const size=()=>{const w=cv.clientWidth,h=cv.clientHeight,k=2*Math.tan(16*Math.PI/180);ren.setSize(w,h,false);cam.aspect=w/h;small=w<760;const T=small?110:20,U=small?205:150;D=Math.max((small?25:33)/(k*cam.aspect),24/(k*(h-T-U)/h));cam.setViewOffset(w,h,0,(U-T)/2,w,h);cam.updateProjectionMatrix()};
